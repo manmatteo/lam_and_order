@@ -1,0 +1,86 @@
+%% helpers
+type memb_and_rest A -> list A -> list A -> prop.
+memb_and_rest A [A|L] L.
+memb_and_rest A [B|L] [B|K] :- memb_and_rest A L K.
+
+%% proof certificates signature
+kind cert type.
+kind index type.
+type initC cert -> cert.
+type allC  cert -> index -> cert.
+type allE  cert -> index -> cert.
+type exC   cert -> index -> cert.
+type muC   cert -> cert.
+type rewE  cert -> index -> cert.
+
+%% a simple implementation of certificates
+initC X X.
+allC X _ X.
+exC X _ X.
+muC X X.
+rewE X _ X.
+
+%% syntax
+kind term type.
+
+type (#@) term -> term -> term. % a left associative application operator
+type mu  (term -> term) -> term.
+
+kind equation type.
+type (==)  term -> term -> equation.
+type all (A -> equation) -> equation. % this is polymorphic because I want to quantify over open terms as well
+type ex  (term -> equation) -> equation.
+
+%% axioms and parameters
+type m int -> equation -> prop.
+m 1 (ex m\ all x\ all y\ (m #@ x #@ y #@ y) == x).
+
+type ax  equation -> prop.
+ax (all x\ mu x == x (mu x)).
+
+%% kernel
+type prove cert -> list term -> list equation -> equation -> prop.
+
+%% assumption
+prove Cert TCtx ECtx G :-
+  mem G ECtx,
+  initC Cert Cert'.
+
+%% intro (all-r)
+prove Cert TCtx ECtx ((all x\ G) == X) :-
+  pi x\ (
+  allC Cert Cert',
+  prove Cert' (x :: TCtx) ECtx (G x == X)).
+
+%% instance (all-l)
+prove Cert TCtx ECtx E :-
+  mem (all x\ E1) ECtx,
+  allE Cert T Cert',
+  mem T TCtx,
+  prove Cert' TCtx ((E1 T) :: ECtx) E.
+
+%% exists-elim (ex-l)
+prove Cert TCtx ECtx E :-
+  memb_and_rest (ex x\ E1) ECtx ECtx1,
+  exC Cert Cert',
+  pi x\ prove Cert' (x :: TCtx) ((E1 x) :: ECtx1) E.
+
+%% exists-intro (ex-r)
+prove Cert TCtx ECtx ((ex x\ E1) == X) :-
+  exE Cert Cert',
+  prove Cert' TCtx ECtx ((E1 Y) == X).
+
+%% mu-unfold1
+prove Cert TCtx ECtx (mu G == X) :-
+  muC Cert Cert',
+  prove Cert' TCtx ECtx (G (mu G) == X).
+
+%% mu-unfold2
+prove Cert TCtx ECtx (X == mu G) :-
+  muC Cert Cert',
+  prove Cert' TCtx ECtx (X == G (mu G)).
+
+%% rewrite
+prove Cert TCtx ECtx (X == Y) :-
+  rewE Cert Cert',
+  prove Cert' TCtx ECtx (X == Y).
