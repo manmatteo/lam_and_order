@@ -6,19 +6,15 @@ memb_and_rest A [B|L] [B|K] :- memb_and_rest A L K.
 %% proof certificates signature
 kind cert type.
 kind index type.
-type initC cert -> cert.
-type allC  cert -> index -> cert.
-type allE  cert -> index -> cert.
-type exC   cert -> index -> cert.
-type muC   cert -> cert.
-type rewE  cert -> index -> cert.
-
-%% a simple implementation of certificates
-initC X X.
-allC X _ X.
-exC X _ X.
-muC X X.
-rewE X _ X.
+type initC cert -> prop.
+type initE cert -> index -> prop.
+type allC  cert -> index -> cert -> prop.
+type allE  cert -> index -> cert -> prop.
+type exC   cert -> index -> cert -> prop.
+type exE   cert -> cert -> prop.
+type muC   cert -> cert -> prop.
+type rewE  cert -> index -> cert -> prop.
+type rewsymE  cert -> index -> cert -> prop.
 
 %% syntax
 kind term type.
@@ -31,44 +27,92 @@ type (==)  term -> term -> equation.
 type all (A -> equation) -> equation. % this is polymorphic because I want to quantify over open terms as well
 type ex  (term -> equation) -> equation.
 
-%% axioms and parameters
-type m int -> equation -> prop.
-m 1 (ex m\ all x\ all y\ (m #@ x #@ y #@ y) == x).
+%% rewriting via copy-clauses
+type copy term -> term -> prop.
+copy (mu T) (mu T') :-
+  pi x\ copy x x => copy (T x) (T' x).
+copy (X #@ Y) (X' #@ Y') :-
+  copy X X',
+  copy Y Y'.
 
-type ax  equation -> prop.
-ax (all x\ mu x == x (mu x)).
+%% printers
+type idx_to_string index -> string -> prop.
+type tctx_to_string list (pair index term) -> string -> prop.
+type ectx_to_string list (pair index equation) -> string -> prop.
+type equation_to_string equation -> string -> prop.
+
+equation_to_string (X == Y) S :-
+  term_to_string X XS,
+  term_to_string Y YS,
+  S = XS ^ " = " ^ YS.
+equation_to_string (all E) S :-
+  pi x\
+  (equation_to_string (E x) ES,
+   term_to_string x XS,
+   S = "forall " ^ XS ^ ". " ^ ES).
+
+equation_to_string (ex E) S :-
+  pi x\
+  (equation_to_string (E x) ES,
+   term_to_string x XS,
+   S = "exists " ^ XS ^ ". " ^ ES).
+
+tctx_to_string [] "".
+tctx_to_string (pr I T :: L) S :-
+  idx_to_string I IS,
+  term_to_string T TS,
+  tctx_to_string L LS,
+  S = IS ^ " : " ^ TS ^ "\n" ^ LS.
+
+ectx_to_string [] "".
+ectx_to_string (pr I E :: L) S :-
+  idx_to_string I IS,
+  equation_to_string E ES,
+  ectx_to_string L LS,
+  S = IS ^ " : " ^ ES ^ "\n" ^ LS.
 
 %% kernel
-type prove cert -> list term -> list equation -> equation -> prop.
+type prove cert -> list (pair index term) -> list (pair index equation) -> equation -> prop.
+
+% prove _ TCtx ECtx G :-
+% ((tctx_to_string TCtx TStr,
+%   ectx_to_string ECtx EStr,
+%   equation_to_string G GStr,
+%   SCtx is "Term Context:\n" ^ TStr ^ "Equation Context:\n" ^ EStr ^ "Goal:\n" ^ GStr,
+%   print SCtx, !) ; print "Printer error"),
+%   fail.
 
 %% assumption
-prove Cert TCtx ECtx G :-
-  mem G ECtx,
-  initC Cert Cert'.
+prove Cert _TCtx ECtx G :-
+  initE Cert Idx,
+  std.mem ECtx (pr Idx G).
+
+%% reflexivity
+prove Cert _TCtx _ECtx (X == X) :-
+  initC Cert.
 
 %% intro (all-r)
-prove Cert TCtx ECtx ((all x\ G) == X) :-
+prove Cert TCtx ECtx (all Eq) :-
   pi x\ (
-  allC Cert Cert',
-  prove Cert' (x :: TCtx) ECtx (G x == X)).
+  allC Cert I Cert',
+  prove Cert' ((pr I x) :: TCtx) ECtx (Eq x)).
 
 %% instance (all-l)
 prove Cert TCtx ECtx E :-
-  mem (all x\ E1) ECtx,
-  allE Cert T Cert',
-  mem T TCtx,
-  prove Cert' TCtx ((E1 T) :: ECtx) E.
+  allE Cert I Cert',
+  memb_and_rest (pr I (all E1)) ECtx ECtx1,
+  prove Cert' TCtx ((pr I (E1 T_)) :: ECtx1) E.
 
 %% exists-elim (ex-l)
 prove Cert TCtx ECtx E :-
-  memb_and_rest (ex x\ E1) ECtx ECtx1,
-  exC Cert Cert',
-  pi x\ prove Cert' (x :: TCtx) ((E1 x) :: ECtx1) E.
+  memb_and_rest (pr EqIdx (ex E1)) ECtx ECtx1,
+  exC Cert I Cert',
+  pi x\ prove Cert' ((pr I x) :: TCtx) ((pr EqIdx (E1 x)) :: ECtx1) E.
 
 %% exists-intro (ex-r)
-prove Cert TCtx ECtx ((ex x\ E1) == X) :-
+prove Cert TCtx ECtx (ex Eq) :-
   exE Cert Cert',
-  prove Cert' TCtx ECtx ((E1 Y) == X).
+  prove Cert' TCtx ECtx (Eq T_).
 
 %% mu-unfold1
 prove Cert TCtx ECtx (mu G == X) :-
@@ -82,5 +126,14 @@ prove Cert TCtx ECtx (X == mu G) :-
 
 %% rewrite
 prove Cert TCtx ECtx (X == Y) :-
-  rewE Cert Cert',
-  prove Cert' TCtx ECtx (X == Y).
+  rewE Cert I Cert',
+  std.lookup ECtx I (A == B),
+  (copy A B => copy X X'),
+  prove Cert' TCtx ECtx (X' == Y).
+
+%% rewrite-sym
+prove Cert TCtx ECtx (X == Y) :-
+  rewsymE Cert I Cert',
+  std.lookup ECtx I (A == B),
+  (copy B A => copy X X'),
+  prove Cert' TCtx ECtx (X' == Y).
