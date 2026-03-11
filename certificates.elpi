@@ -81,3 +81,7 @@ rewsymE (ask X) (stridx I) (ask none) :-
   get_option X "rewsymE",
   print "Index for rewsymE: ",
   input_line std_in I.
+muextE (ask X) (stridx I) (ask none) (ask none) :-
+  get_option X "muextE",
+  print "Index for muextE: ",
+  input_line std_in I.

@@ -13,6 +13,7 @@ type allE  cert -> index -> cert -> prop.
 type exC   cert -> index -> index -> cert -> prop.
 type exE   cert -> cert -> prop.
 type muC   cert -> cert -> prop.
+type muextE cert -> index -> cert -> cert -> prop.
 type rewE  cert -> index -> cert -> prop.
 type rewsymE  cert -> index -> cert -> prop.
 
@@ -167,3 +168,9 @@ prove Cert TCtx ECtx (X == Y) :-
   std.lookup ECtx I (A == B),
   (copy B A => copy X X'),
   prove Cert' TCtx ECtx (X' == Y).
+
+%% mu-extensionality + rewriting
+prove Cert TCtx ECtx (G == mu H) :-
+  muextE Cert I Cert' Cert'',
+  pi x\ prove Cert' ((pr I x) :: TCtx) ECtx (H x == H' x),
+  prove Cert'' TCtx ECtx (G == mu H').
