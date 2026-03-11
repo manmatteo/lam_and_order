@@ -4,7 +4,7 @@ type i index.
 initE triv i.
 initC triv.
 allC triv i triv.
-exC triv i triv.
+exC triv i i triv.
 exE triv triv.
 muC triv triv.
 rewE triv i triv.
@@ -22,7 +22,7 @@ allC (depth N) _ (depth N1) :-
   N > 0,
 %  print ("allC with depth " ^ (int_to_string N)),
   N1 is N - 1.
-exC (depth N) _ (depth N1) :-
+exC (depth N) _ _ (depth N1) :-
   N > 0,
 %  print ("exC with depth " ^ (int_to_string N)),
   N1 is N - 1.
@@ -40,7 +40,7 @@ rewsymE (depth N) _ (depth N1) :-
   N1 is N - 1.
 
 %% interactive certificate: always ask the user
-type ask cert.
+type ask (option string) -> cert.
 type get_yes string -> prop.
 type stridx string -> index.
 idx_to_string (stridx S) S.
@@ -49,31 +49,35 @@ get_yes Param :-
   print Str,
   input_line std_in S,
   S == "y".
-initC ask :-
-  get_yes "initC".
-initE ask (stridx I) :-
-  get_yes "initE",
+type get_option (option string) -> string -> prop.
+get_option (some A) A.
+initC (ask X) :-
+  get_option X "initC".
+initE (ask X) (stridx I) :-
+  get_option X "initE",
   print "Index for initE: ",
   input_line std_in I.
-allC ask (stridx I) ask :-
-  get_yes "allC",
+allC (ask X) (stridx I) (ask none) :-
+  get_option X "allC",
   print "Index for allC: ",
   input_line std_in I.
-allE ask (stridx I) ask :-
-  get_yes "allE",
+allE (ask X) (stridx I) (ask none) :-
+  get_option X "allE",
   print "Index for allE: ",
   input_line std_in I.
-exC ask (stridx I) ask :-
-  get_yes "exC",
-  print "Index for exC: ",
+exC (ask X) (stridx EqId) (stridx I) (ask none) :-
+  get_option X "exC",
+  print "Equation index for exC: ",
+  input_line std_in EqId,
+  print "Term index for exC: ",
   input_line std_in I.
-muC ask ask :-
-  get_yes "muC".
-rewE ask (stridx I) ask :-
-  get_yes "rewE",
+muC (ask X) (ask none) :-
+  get_option X "muC".
+rewE (ask X) (stridx I) (ask none) :-
+  get_option X "rewE",
   print "Index for rewE: ",
   input_line std_in I.
-rewsymE ask (stridx I) ask :-
-  get_yes "rewsymE",
+rewsymE (ask X) (stridx I) (ask none) :-
+  get_option X "rewsymE",
   print "Index for rewsymE: ",
   input_line std_in I.

@@ -10,7 +10,7 @@ type initC cert -> prop.
 type initE cert -> index -> prop.
 type allC  cert -> index -> cert -> prop.
 type allE  cert -> index -> cert -> prop.
-type exC   cert -> index -> cert -> prop.
+type exC   cert -> index -> index -> cert -> prop.
 type exE   cert -> cert -> prop.
 type muC   cert -> cert -> prop.
 type rewE  cert -> index -> cert -> prop.
@@ -35,27 +35,48 @@ copy (X #@ Y) (X' #@ Y') :-
   copy X X',
   copy Y Y'.
 
+%% reverse lookup in a list of pairs
+pred rev_lookup list (pair A B), B -> A.
+rev_lookup [pr X Y|_] Y X.
+rev_lookup [_|LS]     Y X :- rev_lookup LS Y X.
+
 %% printers
 type idx_to_string index -> string -> prop.
 type tctx_to_string list (pair index term) -> string -> prop.
-type ectx_to_string list (pair index equation) -> string -> prop.
-type equation_to_string equation -> string -> prop.
+type ectx_to_string list (pair index term) -> list (pair index equation) -> string -> prop.
+type equation_to_string list (pair index term) -> equation -> string -> prop.
+pred tm_to_string list (pair index term), term -> string.
 
-equation_to_string (X == Y) S :-
-  term_to_string X XS,
-  term_to_string Y YS,
+tm_to_string TCtx Tm S :-
+  rev_lookup TCtx Tm X,
+  idx_to_string X S.
+tm_to_string TCtx (T1 #@ T2) S :-
+  tm_to_string TCtx T1 S1,
+  tm_to_string TCtx T2 S2,
+  S = "(" ^ S1 ^ " " ^ S2 ^ ")".
+tm_to_string TCtx (mu T) S :-
+  pi x\ (
+    term_to_string x XS,
+    (tm_to_string TCtx (T x) S1),
+    S = "μ " ^ XS ^ ". " ^ S1).
+tm_to_string _ T S :-
+  term_to_string T S.
+
+equation_to_string TCtx (X == Y) S :-
+  tm_to_string TCtx X XS,
+  tm_to_string TCtx Y YS,
   S = XS ^ " = " ^ YS.
-equation_to_string (all E) S :-
+equation_to_string TCtx (all E) S :-
   pi x\
-  (equation_to_string (E x) ES,
+  (equation_to_string TCtx (E x) ES,
    term_to_string x XS,
-   S = "forall " ^ XS ^ ". " ^ ES).
+   S = "∀ " ^ XS ^ ". " ^ ES).
 
-equation_to_string (ex E) S :-
+equation_to_string TCtx (ex E) S :-
   pi x\
-  (equation_to_string (E x) ES,
+  (equation_to_string TCtx (E x) ES,
    term_to_string x XS,
-   S = "exists " ^ XS ^ ". " ^ ES).
+   S = "∃ " ^ XS ^ ". " ^ ES).
 
 tctx_to_string [] "".
 tctx_to_string (pr I T :: L) S :-
@@ -64,23 +85,31 @@ tctx_to_string (pr I T :: L) S :-
   tctx_to_string L LS,
   S = IS ^ " : " ^ TS ^ "\n" ^ LS.
 
-ectx_to_string [] "".
-ectx_to_string (pr I E :: L) S :-
+ectx_to_string _ [] "".
+ectx_to_string TCtx (pr I E :: L) S :-
   idx_to_string I IS,
-  equation_to_string E ES,
-  ectx_to_string L LS,
+  equation_to_string TCtx E ES,
+  ectx_to_string TCtx L LS,
   S = IS ^ " : " ^ ES ^ "\n" ^ LS.
 
 %% kernel
 type prove cert -> list (pair index term) -> list (pair index equation) -> equation -> prop.
 
-% prove _ TCtx ECtx G :-
-% ((tctx_to_string TCtx TStr,
-%   ectx_to_string ECtx EStr,
-%   equation_to_string G GStr,
-%   SCtx is "Term Context:\n" ^ TStr ^ "Equation Context:\n" ^ EStr ^ "Goal:\n" ^ GStr,
-%   print SCtx, !) ; print "Printer error"),
-%   fail.
+:if "INTERACTIVE" prove (ask none) TCtx ECtx G :-
+  print "Enter rule:",
+  input_line std_in S,
+  print "Applying rule: " S,
+  prove (ask (some S)) TCtx ECtx G.
+
+:if "DEBUG" prove (ask (some _)) B C D :- print "prove"  B C D, fail.
+
+:if "PRINT" prove _ TCtx ECtx G :-
+((tctx_to_string TCtx TStr,
+  ectx_to_string TCtx ECtx EStr,
+  equation_to_string TCtx G GStr,
+  SCtx is "Term Context:\n" ^ TStr ^ "Equation Context:\n" ^ EStr ^ "Goal:\n" ^ GStr,
+  print SCtx, !) ; print "Printer error"),
+  fail.
 
 %% assumption
 prove Cert _TCtx ECtx G :-
@@ -88,8 +117,9 @@ prove Cert _TCtx ECtx G :-
   std.mem ECtx (pr Idx G).
 
 %% reflexivity
-prove Cert _TCtx _ECtx (X == X) :-
-  initC Cert.
+prove Cert _TCtx _ECtx (X == Y) :-
+  initC Cert,
+  X = Y.
 
 %% intro (all-r)
 prove Cert TCtx ECtx (all Eq) :-
@@ -105,8 +135,8 @@ prove Cert TCtx ECtx E :-
 
 %% exists-elim (ex-l)
 prove Cert TCtx ECtx E :-
+  exC Cert EqIdx I Cert',
   memb_and_rest (pr EqIdx (ex E1)) ECtx ECtx1,
-  exC Cert I Cert',
   pi x\ prove Cert' ((pr I x) :: TCtx) ((pr EqIdx (E1 x)) :: ECtx1) E.
 
 %% exists-intro (ex-r)
