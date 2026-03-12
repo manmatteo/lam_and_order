@@ -1,0 +1,19 @@
+%% interactive driver
+:if "INTERACTIVE" prove (ask none) TCtx ECtx G :-
+  print "Enter rule:",
+  input_line std_in S,
+  print "Applying rule: " S,
+  !,
+  prove (ask (some S)) TCtx ECtx G.
+
+:if "INTERACTIVE" prove (ask (some "")) _TCtx _ECtx _G :-
+  print "End of input.",
+  !,
+  fail.
+
+:if "INTERACTIVE" prove ask-next TCtx ECtx G :-
+  print_state TCtx ECtx G,
+  !,
+  prove (ask none) TCtx ECtx G.
+
+:if "DEBUG" prove (ask (some _)) B C D :- print "prove"  B C D, fail.

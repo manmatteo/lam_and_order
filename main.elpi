@@ -1,5 +1,8 @@
+accumulate signature.
 accumulate lambda.
 accumulate certificates.
+accumulate printer.
+accumulate interactive.
 
 
 %% axioms and parameters
@@ -10,5 +13,5 @@ m 1 (ex m\ all x\ all y\ (m #@ x #@ x #@ y) == y).
 main :-
   m 0 M0,
   m 1 M1,
-  prove (depth 500) [] [pr (stridx "m0") M0 , pr (stridx "m1") M1] (all x\ x == (mu z\ z)),
+  prove (ask none) [] [pr (stridx "m0") M0 , pr (stridx "m1") M1] (all x\ x == (mu z\ z)),
     print "Proof succeeded!".

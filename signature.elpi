@@ -1,0 +1,27 @@
+%% proof certificates signature
+kind cert type.
+kind index type.
+type initC cert -> prop.
+type initE cert -> index -> prop.
+type allC  cert -> index -> cert -> prop.
+type allE  cert -> index -> cert -> prop.
+type exC   cert -> index -> index -> cert -> prop.
+type exE   cert -> cert -> prop.
+type muC   cert -> cert -> prop.
+type muextE cert -> index -> cert -> cert -> prop.
+type rewE  cert -> index -> cert -> prop.
+type rewsymE  cert -> index -> cert -> prop.
+
+%% syntax
+kind term type.
+type (#@) term -> term -> term.
+type mu  (term -> term) -> term.
+
+kind equation type.
+type (==)  term -> term -> equation.
+type all (A -> equation) -> equation.
+type ex  (term -> equation) -> equation.
+
+%% shared hooks
+type print_state list (pair index term) -> list (pair index equation) -> equation -> prop.
+type prove cert -> list (pair index term) -> list (pair index equation) -> equation -> prop.

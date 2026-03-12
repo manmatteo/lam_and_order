@@ -41,13 +41,18 @@ rewsymE (depth N) _ (depth N1) :-
 
 %% interactive certificate: always ask the user
 type ask (option string) -> cert.
+type ask-next cert.
 type get_yes string -> prop.
 type stridx string -> index.
+type read_required string -> prop.
 idx_to_string (stridx S) S.
+read_required S :-
+  input_line std_in S,
+  ((S == "", print "End of input.", !, fail) ; true).
 get_yes Param :-
   Str is ("Proof step: " ^ Param ^ " ? (y/n) "),
   print Str,
-  input_line std_in S,
+  read_required S,
   S == "y".
 type get_option (option string) -> string -> prop.
 get_option (some A) A.
@@ -56,32 +61,32 @@ initC (ask X) :-
 initE (ask X) (stridx I) :-
   get_option X "initE",
   print "Index for initE: ",
-  input_line std_in I.
-allC (ask X) (stridx I) (ask none) :-
+  read_required I.
+allC (ask X) (stridx I) ask-next :-
   get_option X "allC",
   print "Index for allC: ",
-  input_line std_in I.
-allE (ask X) (stridx I) (ask none) :-
+  read_required I.
+allE (ask X) (stridx I) ask-next :-
   get_option X "allE",
   print "Index for allE: ",
-  input_line std_in I.
-exC (ask X) (stridx EqId) (stridx I) (ask none) :-
+  read_required I.
+exC (ask X) (stridx EqId) (stridx I) ask-next :-
   get_option X "exC",
   print "Equation index for exC: ",
-  input_line std_in EqId,
+  read_required EqId,
   print "Term index for exC: ",
-  input_line std_in I.
-muC (ask X) (ask none) :-
+  read_required I.
+muC (ask X) ask-next :-
   get_option X "muC".
-rewE (ask X) (stridx I) (ask none) :-
+rewE (ask X) (stridx I) ask-next :-
   get_option X "rewE",
   print "Index for rewE: ",
-  input_line std_in I.
-rewsymE (ask X) (stridx I) (ask none) :-
+  read_required I.
+rewsymE (ask X) (stridx I) ask-next :-
   get_option X "rewsymE",
   print "Index for rewsymE: ",
-  input_line std_in I.
-muextE (ask X) (stridx I) (ask none) (ask none) :-
+  read_required I.
+muextE (ask X) (stridx I) ask-next ask-next :-
   get_option X "muextE",
   print "Index for muextE: ",
-  input_line std_in I.
+  read_required I.

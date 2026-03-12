@@ -1,0 +1,68 @@
+%% reverse lookup in a list of pairs
+pred rev_lookup list (pair A B), B -> A.
+rev_lookup [pr X Y|_] Y X.
+rev_lookup [_|LS]     Y X :- rev_lookup LS Y X.
+
+%% printers
+type idx_to_string index -> string -> prop.
+type tctx_to_string list (pair index term) -> string -> prop.
+type ectx_to_string list (pair index term) -> list (pair index equation) -> string -> prop.
+type equation_to_string list (pair index term) -> equation -> string -> prop.
+pred tm_to_string list (pair index term), term -> string.
+
+tm_to_string TCtx Tm S :-
+  rev_lookup TCtx Tm X,
+  idx_to_string X S.
+tm_to_string TCtx (T1 #@ T2) S :-
+  tm_to_string TCtx T1 S1,
+  tm_to_string TCtx T2 S2,
+  S = "(" ^ S1 ^ " " ^ S2 ^ ")".
+tm_to_string TCtx (mu T) S :-
+  pi x\ (
+    term_to_string x XS,
+    tm_to_string ((pr (stridx XS) x) :: TCtx) (T x) S1,
+    S = "μ " ^ XS ^ ". " ^ S1).
+
+:if "RAW_EVARS" tm_to_string _ T S :-
+  term_to_string T S.
+
+tm_to_string _ _ "?".
+
+equation_to_string TCtx (X == Y) S :-
+  tm_to_string TCtx X XS,
+  tm_to_string TCtx Y YS,
+  S = XS ^ " = " ^ YS.
+equation_to_string TCtx (all E) S :-
+  pi x\
+  (term_to_string x XS,
+   equation_to_string ((pr (stridx XS) x) :: TCtx) (E x) ES,
+   S = "∀ " ^ XS ^ ". " ^ ES).
+
+equation_to_string TCtx (ex E) S :-
+  pi x\
+  (term_to_string x XS,
+   equation_to_string ((pr (stridx XS) x) :: TCtx) (E x) ES,
+   S = "∃ " ^ XS ^ ". " ^ ES).
+
+tctx_to_string [] "".
+tctx_to_string (pr I T :: L) S :-
+  idx_to_string I IS,
+  tm_to_string ((pr I T) :: L) T TS,
+  tctx_to_string L LS,
+  S = IS ^ " : " ^ TS ^ "\n" ^ LS.
+
+ectx_to_string _ [] "".
+ectx_to_string TCtx (pr I E :: L) S :-
+  idx_to_string I IS,
+  equation_to_string TCtx E ES,
+  ectx_to_string TCtx L LS,
+  S = IS ^ " : " ^ ES ^ "\n" ^ LS.
+
+:if "PRINT" print_state TCtx ECtx G :-
+  ((tctx_to_string TCtx TStr,
+    ectx_to_string TCtx ECtx EStr,
+    equation_to_string TCtx G GStr,
+    SCtx is "Term Context:\n" ^ TStr ^ "Equation Context:\n" ^ EStr ^ "Goal:\n" ^ GStr,
+    print SCtx, !) ; print "Printer error").
+
+print_state _TCtx _ECtx _G.
