@@ -1,0 +1,7 @@
+.direnv
+*.vok
+*.vos
+*.glob
+*.vo
+.vscode
+.envrc

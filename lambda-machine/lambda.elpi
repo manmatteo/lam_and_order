@@ -4,12 +4,13 @@ memb_and_rest A [A|L] L.
 memb_and_rest A [B|L] [B|K] :- memb_and_rest A L K.
 
 %% rewriting via copy-clauses
-type copy term -> term -> prop.
-copy (mu T) (mu T') :-
-  pi x\ copy x x => copy (T x) (T' x).
-copy (X #@ Y) (X' #@ Y') :-
-  copy X X',
-  copy Y Y'.
+type rewrite term -> term -> prop.
+rewrite X Y :- print "rewrite " X " => " Y, fail.
+rewrite (mu T) (mu T') :-
+  pi x\ rewrite x x => rewrite (T x) (T' x).
+rewrite (X #@ Y) (X' #@ Y') :-
+  rewrite X X',
+  rewrite Y Y'.
 
 %% assumption
 prove Cert _TCtx ECtx G :-
@@ -58,15 +59,24 @@ prove Cert TCtx ECtx (X == mu G) :-
 prove Cert TCtx ECtx (X == Y) :-
   rewE Cert I Cert',
   std.lookup ECtx I (A == B),
-  (copy A B => copy X X'),
+  (rewrite A B => rewrite X X'),
   prove Cert' TCtx ECtx (X' == Y).
 
 %% rewrite-sym
 prove Cert TCtx ECtx (X == Y) :-
   rewsymE Cert I Cert',
   std.lookup ECtx I (A == B),
-  (copy B A => copy X X'),
+  print "Applying symmetric rewrite: " B " => " A,
+  (rewrite B A => rewrite X X'),
+  print "After symmetric rewrite: " X " => " X',
   prove Cert' TCtx ECtx (X' == Y).
+
+%% rew-right
+prove Cert TCtx ECtx (X == Y) :-
+  rewrightE Cert I Cert',
+  std.lookup ECtx I (A == B),
+  (rewrite A B => rewrite Y Y'),
+  prove Cert' TCtx ECtx (X == Y').
 
 %% mu-extensionality + rewriting
 prove Cert TCtx ECtx (G == mu H) :-

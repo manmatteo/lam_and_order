@@ -1,0 +1,635 @@
+{
+  "carrier_size": 3,
+  "hm_order": 3,
+  "max_depth": 2,
+  "max_magmas": 300,
+  "max_results": 10,
+  "scanned_magmas": 301,
+  "witness_count": 8,
+  "witnesses": [
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 265,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m2": {
+        "pretty": "(x * (x * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "x"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 265,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "x",
+        "ast": {
+          "kind": "var",
+          "name": "x"
+        }
+      },
+      "m2": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 265,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m2": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "z",
+        "ast": {
+          "kind": "var",
+          "name": "z"
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 295,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m2": {
+        "pretty": "(x * (x * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "x"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 295,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "x",
+        "ast": {
+          "kind": "var",
+          "name": "x"
+        }
+      },
+      "m2": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 295,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "(x * (z * y))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "z"
+            },
+            "right": {
+              "kind": "var",
+              "name": "y"
+            }
+          }
+        }
+      },
+      "m2": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 295,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m2": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "z",
+        "ast": {
+          "kind": "var",
+          "name": "z"
+        }
+      }
+    },
+    {
+      "carrier_size": 3,
+      "hm_order": 3,
+      "magma_index": 295,
+      "table": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "m1": {
+        "pretty": "(x * (y * z))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "x"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "z"
+            }
+          }
+        }
+      },
+      "m2": {
+        "pretty": "(z * (y * x))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "y"
+            },
+            "right": {
+              "kind": "var",
+              "name": "x"
+            }
+          }
+        }
+      },
+      "m3": {
+        "pretty": "(z * (x * y))",
+        "ast": {
+          "kind": "op",
+          "left": {
+            "kind": "var",
+            "name": "z"
+          },
+          "right": {
+            "kind": "op",
+            "left": {
+              "kind": "var",
+              "name": "x"
+            },
+            "right": {
+              "kind": "var",
+              "name": "y"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

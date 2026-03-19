@@ -1,0 +1,811 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{stmaryrd}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+
+% Notation
+\newcommand{\Tm}{\mathsf{Tm}}
+% \newcommand{\app}{\mathbin{@}}
+\newcommand{\app}{}
+\newcommand{\mustep}{\mu}
+\newcommand{\Mi}[1]{M_{#1}}
+\newcommand{\Eq}{\mathrm{Eq}}
+\newcommand{\redop}{\mathsf{red}}
+\newcommand{\N}{\mathbb{N}}
+
+% Listings style for Rocq/Coq
+\lstdefinestyle{rocq}{
+  language=[Objective]Caml,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  morekeywords={Lemma,Theorem,Proof,Qed,Admitted,Section,End,Context,
+    Definition,Parameter,Class,Instance,Notation,forall,exists,fun,
+    let,in,match,with,end,Require,Import,Hint,Extern,setoid_rewrite,
+    rewrite,reflexivity,symmetry,transitivity,apply,intro,intros,
+    destruct,assert,pose,unfold,replace,exact,lia,split,now},
+  literate={μ}{{$\mu$}}1 {forall}{{$\forall$}}1 {exists}{{$\exists$}}1
+           {->}{{$\to$}}1 {=>}{{$\Rightarrow$}}1 {<->}{{$\leftrightarrow$}}1
+           {@}{{$\app$}}1,
+  columns=flexible,
+  breaklines=true,
+  frame=single,
+  framerule=0.5pt,
+  xleftmargin=1em,
+  xrightmargin=1em,
+}
+
+\title{On the Order Incompleteness of Equation Sets\\in the Untyped Lambda Calculus with Fixpoints:\\Proofs, Proof Attempts, and Obstructions}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study the inconsistency of \emph{equation sets} of order~$n$ in an
+untyped lambda calculus equipped with an explicit fixpoint combinator~$\mu$.
+An equation set of order~$n$ provides a sequence of ternary operators
+$\Mi{1}, \ldots, \Mi{n}$ satisfying head, step, and last equations that
+generalize Mal'cev conditions from universal algebra.  It is known that
+equation sets of orders~1 and~2 are inconsistent (i.e., they collapse the
+term model to a single element).  We present mechanized proofs of these
+results in the Rocq proof assistant and then report on extensive,
+ultimately unsuccessful, attempts to extend the proof to orders~$n \geq 3$.
+We identify a precise structural obstruction --- the
+\emph{penultimate-to-last bridge circularity} --- which blocks every
+strategy we explored, and we provide a thorough comparative analysis
+across orders~2, 3, and~4 that explains why the difficulty is fundamental
+to the equation structure rather than an artifact of a particular proof
+technique.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A classical theme in universal algebra is the relationship between the
+syntactic properties of a variety and the existence of certain term
+operations.  Mal'cev~\cite{malcev} showed that a variety is
+congruence-permutable if and only if there exists a ternary term~$p$
+satisfying $p(x,y,y)=x$ and $p(x,x,y)=y$.  Hagemann and
+Mitschke~\cite{hagemann-mitschke} later introduced \emph{equation sets}
+of order~$n$: sequences of ternary terms $\Mi{1},\ldots,\Mi{n}$
+satisfying a \emph{head} equation, a chain of \emph{step} equations, and a
+\emph{last} equation.  Setting $n=1$ recovers the Mal'cev condition.
+
+In this work, we study these equation sets in the setting of an untyped
+lambda calculus with an explicit fixpoint combinator~$\mu$.  The
+question is:  \emph{does the existence of such an equation set imply
+inconsistency of the equational theory?}  For $n=1$ and $n=2$, we give
+affirmative, mechanized proofs.  For $n \geq 3$, we present a detailed
+account of a series of proof attempts and a structural analysis of why
+they all fail at the same point.
+
+\paragraph{Contributions.}
+\begin{itemize}[nosep]
+  \item Mechanized Rocq proofs of inconsistency for equation sets of
+        orders~1 and~2 (\S\ref{sec:n1}--\S\ref{sec:n2}).
+  \item A Python-based schema search for candidate witness terms at
+        order~3 (\S\ref{sec:search}).
+  \item A detailed analysis of the structural obstruction that blocks
+        proofs for $n \geq 3$ (\S\ref{sec:obstruction}).
+  \item Bridge operator constructions for orders~3 and~4 that precisely
+        localize where the difficulty lies (\S\ref{sec:n3},
+        \S\ref{sec:n4}).
+\end{itemize}
+
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{The Calculus}
+
+We work in an untyped theory with a single base type~$\Tm$ of terms,
+equipped with application $(\app)$ and a fixpoint combinator~$\mu$:
+\begin{align}
+  \Tm &: \text{Type}, \\
+  (\app) &: \Tm \to \Tm \to \Tm, \\
+  \mu &: (\Tm \to \Tm) \to \Tm.
+\end{align}
+The fixpoint combinator satisfies the unfolding axiom:
+\begin{equation}\label{eq:mu-def}
+  \mu\, x.\, f(x) \;=\; f(\mu\, x.\, f(x)).
+\end{equation}
+We additionally assume functional extensionality for $\Tm \to \Tm$ and a
+\emph{mutual fixpoint} principle: for all
+$F, G : \Tm \to \Tm \to \Tm$, there exist $A, B$ such that
+$A = F(A,B)$ and $B = G(A,B)$.  A polymorphic variant (with an
+abstract type~$X$ replacing the second~$\Tm$) allows deriving $k$-way
+mutual fixpoints for any $k$.
+
+We note that the fixpoint combinator $\mu$ admits a morphism property
+(derived from functional extensionality): if $f =_{\text{ext}} g$, then
+$\mu\,x.\,f(x) = \mu\,x.\,g(x)$.  This is essential for performing
+\texttt{setoid\_rewrite} under binders in the Rocq formalization.
+
+\subsection{Equation Sets}
+
+\begin{definition}[Equation Set of Order~$n$]
+\label{def:eqset}
+An \emph{equation set of order~$n$} consists of operators
+$\Mi{1}, \ldots, \Mi{n} : \Tm$ (viewed as ternary operations via
+curried application) satisfying:
+\begin{align}
+  \Mi{1}\app x \app y \app y &= x, \tag{Head} \label{eq:head} \\
+  \Mi{i}\app x \app x \app y &= \Mi{i+1}\app x \app y \app y,
+    \quad 1 \le i < n, \tag{Step} \label{eq:step} \\
+  \Mi{n}\app x \app x \app y &= y. \tag{Last} \label{eq:last}
+\end{align}
+\end{definition}
+
+For $n=1$, \eqref{eq:head} and \eqref{eq:last} give
+$\Mi{1}\app x \app y \app y = x$ and $\Mi{1}\app x \app x \app y = y$,
+which is precisely the Mal'cev condition.  For $n=2$, the chain is
+$\Mi{1} \to \Mi{2}$ with one step equation.
+
+
+\subsection{The Inconsistency Problem}
+
+By \emph{inconsistency} we mean that the equational theory collapses:
+$\forall x.\; (\mu\, z.\, z) = x$.  Since $\mu\,z.\,z$ is a fixed
+point of the identity, this says every term equals a universal constant,
+so in particular $\forall x\, y.\; x = y$.
+
+
+\section{Inconsistency for \texorpdfstring{$n=1$}{n=1}}
+\label{sec:n1}
+
+The $n=1$ case is immediate (and was known classically as the Mal'cev
+condition implying inconsistency in combinatory algebras with
+fixpoints).
+
+\begin{theorem}\label{thm:n1}
+If an equation set of order~$1$ exists, then $\forall x.\;
+(\mu\,z.\,z) = x$.
+\end{theorem}
+
+\begin{proof}
+Let $n = 1$.  Using $\mu$-morphism and the axioms \eqref{eq:head}
+and~\eqref{eq:last}, we compute:
+\begin{align*}
+  \mu\, z.\, z
+  &= \mu\, z.\, \Mi{1}\app x \app x \app z
+    && \text{(by \eqref{eq:last}: $\Mi{1}\app x \app x \app z = z$)} \\
+  &= \Mi{1}\app x \app x \app
+       (\mu\, z.\, \Mi{1}\app x \app x \app z)
+    && \text{(by \eqref{eq:mu-def})}
+\end{align*}
+Now set $Y := \mu\, y.\, \mu\, z.\, \Mi{1}\app x \app y \app z$.
+By unfolding $Y$ twice (using~\eqref{eq:mu-def}), one obtains
+$Y = \Mi{1}\app x \app Y \app Y$.  Then by~\eqref{eq:head},
+$\Mi{1}\app x \app Y \app Y = x$, so $Y = x$.
+
+On the other hand, substituting $x \leftarrow Y$ under~$\mu$ and using
+$Y = x$ gives $\mu\, z.\, z = Y = x$.
+\end{proof}
+
+The Rocq formalization provides four independent proof scripts for this
+result, including a fully automated version using hint databases.
+
+
+\section{Inconsistency for \texorpdfstring{$n=2$}{n=2}}
+\label{sec:n2}
+
+The $n=2$ case requires the mutual fixpoint principle and constitutes
+the core new technique.
+
+\begin{theorem}[Diagonal Lemma]\label{thm:diagonal}
+Under an equation set of order~$2$, for every
+$f : \Tm \to \Tm \to \Tm$:
+\[
+  \mu\, x.\, f(x,x) \;=\; \mu\, y.\, \mu\, z.\, f(y,z).
+\]
+\end{theorem}
+
+\begin{proof}
+Define:
+\begin{align*}
+  F(a,b) &:= \mu\, x.\, f(\Mi{1}\app x \app a \app b,\;
+                            \Mi{1}\app x \app a \app b), \\
+  G(a,b) &:= \mu\, y.\, \mu\, z.\, f(\Mi{2}\app a \app b \app y,\;
+                            \Mi{2}\app a \app b \app z).
+\end{align*}
+By the mutual fixpoint principle, there exist $A, B$ with $A = F(A,B)$
+and $B = G(A,B)$.
+
+\paragraph{Step 1: $A = B$.}
+Unfolding $A$ once under~$\mu$ gives
+\[
+  A = f(\Mi{1}\app A \app A \app B,\; \Mi{1}\app A \app A \app B).
+\]
+Unfolding $B$ twice under its two layers of~$\mu$ gives
+\[
+  B = f(\Mi{2}\app A \app B \app B,\; \Mi{2}\app A \app B \app B).
+\]
+By \eqref{eq:step} at $i=1$:
+$\Mi{1}\app A \app A \app B = \Mi{2}\app A \app B \app B$,
+so $A = B$.
+
+\paragraph{Step 2: Left side.}
+With $A = B$, we have:
+\[
+  \mu\, x.\, f(x,x)
+  = \mu\, x.\, f(\Mi{1}\app x \app A \app A,\;
+                  \Mi{1}\app x \app A \app A)
+  = F(A,A) = A.
+\]
+The first equality uses $\Mi{1}\app x \app A \app A = x$
+(from~\eqref{eq:head}) under $\mu$-morphism, and the second uses $A=B$
+in the definition of~$F$.
+
+\paragraph{Step 3: Right side.}
+With $A = B$:
+\[
+  B = G(A,A) = \mu\, y.\, \mu\, z.\, f(\Mi{2}\app A \app A \app y,\;
+                \Mi{2}\app A \app A \app z)
+  = \mu\, y.\, \mu\, z.\, f(y,z),
+\]
+using $\Mi{2}\app A \app A \app y = y$ (from~\eqref{eq:last}).
+Since $A = B$, we conclude
+$\mu\, x.\, f(x,x) = \mu\, y.\, \mu\, z.\, f(y,z)$.
+\end{proof}
+
+\begin{theorem}\label{thm:n2}
+If an equation set of order~$2$ exists, then
+$\forall x.\; (\mu\, z.\, z) = x$.
+\end{theorem}
+
+\begin{proof}
+Define $Y := \mu\, y.\, \mu\, z.\, \Mi{1}\app x \app y \app z$.
+Using the diagonal lemma (Theorem~\ref{thm:diagonal}) with
+$f(y,z) = \Mi{1}\app x \app y \app z$, and the step/last
+equations to advance through the chain
+$\Mi{1} \to \Mi{2}$, one obtains:
+\begin{align*}
+  x = Y
+  &= \mu\, z.\, \Mi{1}\app x \app x \app z
+  = \mu\, z.\, \Mi{2}\app x \app z \app z \\
+  &= \mu\, y.\, \mu\, z.\, \Mi{2}\app x \app y \app z
+  = \mu\, z.\, z.
+\end{align*}
+The second diagonal application uses
+$f(y,z) = \Mi{2}\app x \app y \app z$; the final step uses
+$\Mi{2}\app x \app x \app z = z$ (from~\eqref{eq:last}) after
+substituting back $x = Y$ and unfolding.
+\end{proof}
+
+
+\section{Term Search for \texorpdfstring{$n=3$}{n=3}}
+\label{sec:search}
+
+\subsection{Motivation}
+
+For $n=2$, the proof of the diagonal lemma uses a 2-way mutual fixpoint
+with functionals~$F$ (built from $\Mi{1}$) and $G$ (built from
+$\Mi{2}$), bridging the single step between them.  For $n=3$, the gap
+is two steps ($\Mi{1} \to \Mi{2} \to \Mi{3}$), and a na\"ive two-way
+fixpoint cannot bridge it.  This naturally leads to the question: can we
+find appropriate \emph{witness terms} --- functionals $F, G, H$ that
+when plugged into a 3-way mutual fixpoint, produce the required
+equalities?
+
+\subsection{The Schema Search}
+
+We implemented a bounded search over \emph{witness schemas} in Python
+(\texttt{test/n3\_schema\_search.py}).  Rather than enumerating raw
+lambda terms, the search enumerates small structured templates of the
+form:
+\[
+  F_{\text{body}} = f(\Mi{i}\app a_1 \app b_1 \app c_1,\;
+                       \Mi{j}\app a_2 \app b_2 \app c_2)
+\]
+where $a_k, b_k, c_k \in \{x, A, B, C\}$ and $i, j \in \{1,2,3\}$,
+with each stage~$F$, $G$, $H$ using $\Mi{1}$, $\Mi{2}$, $\Mi{3}$
+respectively as the primary operator index.
+
+The search simulates one step of $\mu$-unfolding and scores each
+candidate schema by how well adjacent stages align with the equation
+axioms:
+\begin{itemize}[nosep]
+  \item \textbf{A-to-B alignment} (via \eqref{eq:step} at $i=1$):
+    after unfolding~$A$, does $F_{\text{body}}$ match the form
+    $f(\Mi{1}\app A \app A \app B, \Mi{1}\app A \app A \app B)$?
+  \item \textbf{B-to-C alignment} (via \eqref{eq:step} at $i=2$):
+    does $G_{\text{body}}$ match
+    $f(\Mi{2}\app A \app A \app t, \Mi{2}\app A \app A \app t)$?
+  \item \textbf{C-closure} (via \eqref{eq:last}):
+    does $H_{\text{body}}$ match
+    $f(\Mi{3}\app A \app A \app t, \Mi{3}\app A \app A \app t)$?
+\end{itemize}
+Each alignment component is scored by comparing operator index, argument
+positions, and exact structural match, then summed with a symmetry bonus
+for schemas where the two arguments to~$f$ are identical (matching the
+diagonal structure).
+
+\subsection{Why the Found Terms Appeared Correct}
+
+The search consistently identified the ``natural'' 3-way mutual fixpoint
+schema:
+\begin{align*}
+  F(a,b,c) &= \mu\, x.\, f(\Mi{1}\app x \app a \app b,\;
+                              \Mi{1}\app x \app a \app b), \\
+  G(a,b,c) &= \mu\, y.\, f(\Mi{2}\app a \app b \app y,\;
+                              \Mi{2}\app a \app b \app y), \\
+  H(a,b,c) &= \mu\, y.\, \mu\, z.\,
+              f(\Mi{3}\app a \app b \app y,\;
+                \Mi{3}\app a \app b \app z).
+\end{align*}
+This schema scores highest because:
+\begin{enumerate}[nosep]
+  \item The A-to-B alignment is perfect: unfolding~$A$ gives
+    $f(\Mi{1}\app A \app A \app B, \ldots)$, and
+    $\Mi{1}\app A \app A \app B = \Mi{2}\app A \app B \app B$
+    bridges to $G$'s unfolded form.
+  \item The B-to-C alignment is structurally correct:
+    $\Mi{2}\app A \app B \app B$ appears when unfolding~$B$, and
+    with $A=B$ this becomes $\Mi{2}\app B \app B \app B
+    = \Mi{3}\app B \app B \app B$, which matches $H$'s
+    structure.
+  \item The C-closure is clean: $H$ uses $\Mi{3}$ with the double-$\mu$
+    pattern, and $\Mi{3}\app A \app A \app z = z$
+    (from~\eqref{eq:last}) gives the identity, just as $\Mi{2}$
+    did for $n=2$.
+\end{enumerate}
+
+In the mechanized proof, steps~1 through~7 out of~8 in the 3-way
+fixpoint approach were verified:
+\begin{itemize}[nosep]
+  \item Unfolding $A$, $B$, $C$ to expose their bodies ($A_u$, $B_u$, $C_u$).
+  \item Proving $A = B$ via
+    $\Mi{1}\app A \app A \app B = \Mi{2}\app A \app B \app B$
+    (Eq\_step at $i=1$).
+  \item Deriving $A = f(A,A)$ (the ``diagonal fixpoint'' form).
+  \item Connecting $\mu\,x.\,f(x,x) = A$ (left side).
+  \item Connecting $\mu\,y.\,\mu\,z.\,f(y,z)$ to $C$
+    after substituting $A = B$ into~$H$ and using \eqref{eq:last}
+    (right side).
+\end{itemize}
+
+\section{Why the Proof Cannot Be Completed for \texorpdfstring{$n
+\geq 3$}{n >= 3}}
+\label{sec:obstruction}
+
+\subsection{The Penultimate-to-Last Bridge Circularity}
+\label{sec:n3}
+
+Despite step~8 appearing to be ``just one more bridge,'' it turns out to
+be fundamentally circular.
+
+\paragraph{The 3-way fixpoint approach for $n=3$.}
+After proving $A = B$ (step~1), we substitute $A$ for~$B$ everywhere.
+The critical consequence is that all remaining operator structure
+\emph{collapses}: since $A = B$, we have:
+\[
+  \Mi{2}\app B \app B \app y = \Mi{3}\app B \app y \app y
+  \quad \text{and} \quad
+  \Mi{3}\app B \app B \app y = y.
+\]
+In particular, every expression involving $\Mi{2}$ or $\Mi{3}$ applied
+to~$B$ in its first two positions reduces to simpler forms.  The
+unfolded form of~$B$ becomes:
+\[
+  B = f(\Mi{2}\app B \app B \app B, \; \Mi{2}\app B \app B \app B)
+    = f(B, B),
+\]
+completely losing any connection to~$C$.  Similarly, $C$'s body after
+the $A=B$ substitution becomes:
+\[
+  C = f(\Mi{3}\app B \app B \app C, \; \Mi{3}\app B \app B \app C)
+    = f(C, C).
+\]
+So both $B$ and $C$ are fixpoints of $z \mapsto f(z,z)$.  But $B$ is
+$\mu\,x.\,f(x,x)$ and $C$ is $\mu\,y.\,\mu\,z.\,f(y,z)$ --- proving
+$B = C$ is \emph{exactly the original goal}.
+
+\begin{observation}[Bridge Circularity]
+After proving the first bridge ($A = B$), the structure collapses so
+aggressively that the second bridge ($B = C$ or equivalently $A = C$)
+becomes \emph{identical to the theorem statement}.  No intermediate
+algebraic manipulation can break this circularity.
+\end{observation}
+
+\subsection{The Bridge Operator Approach}
+\label{sec:bridges}
+
+We explored an alternative approach using \emph{bridge operators}:
+composite terms that encode one step of the chain into a single
+operator's algebraic profile.
+
+\begin{definition}[Bridge Operator]
+For $1 \le k \le n-2$, define:
+\[
+  O_k(x, y, z) := \Mi{k}\app x \app y \app
+    (\Mi{n}\app (\Mi{k}\app x \app y \app z)
+               \app (\Mi{k}\app x \app y \app z)
+               \app z).
+\]
+\end{definition}
+
+\begin{lemma}\label{lem:bridge-props}
+For $1 \le k \le n-2$:
+\begin{enumerate}[nosep]
+  \item $O_k(x, y, y) = \Mi{k}\app x \app y \app y$
+    \quad (preserves behavior at $y = y$).
+  \item $O_k(x, x, z) = \Mi{k+1}\app x \app z \app z$
+    \quad (advances one step).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For property~(1): substituting $z = y$ gives
+$\Mi{n}\app (\Mi{k}\app x \app y \app y) \app
+(\Mi{k}\app x \app y \app y) \app y = y$ by~\eqref{eq:last}
+(since $\Mi{n}\app a \app a \app y = y$ for any~$a$).
+
+For property~(2): substituting $y = x$ gives
+$\Mi{k}\app x \app x \app (\Mi{n}\app (\Mi{k}\app x \app x \app z)
+\app (\Mi{k}\app x \app x \app z) \app z)$.
+By~\eqref{eq:step}, $\Mi{k}\app x \app x \app z = \Mi{k+1}\app x
+\app z \app z$, and $\Mi{n}\app (\Mi{k+1}\app x \app z \app z) \app
+(\Mi{k+1}\app x \app z \app z) \app z = z$ by~\eqref{eq:last}.
+So the expression reduces to $\Mi{k}\app x \app x \app z = \Mi{k+1}
+\app x \app z \app z$.
+\end{proof}
+
+In the Rocq formalization, we define $P_3 := O_1$ for $n=3$, and for
+$n=4$ we define $P_4 := O_1$ and $Q_4 := O_2$.  All properties above
+are mechanically verified.
+
+The bridge operators successfully peel off operator levels one at a
+time.  For instance, for $n=4$, a 2-way fixpoint using $P_4$ and $Q_4$
+yields $A = B$ (a ``free'' bridge through $\Mi{2}$), reducing the
+problem to the $\{\Mi{3}, \Mi{4}\}$ subsystem.  This peels off two
+levels compared to~$n=3$.
+
+\paragraph{The wall.}
+The recipe works for $k = 1, \ldots, n-2$, but the \emph{last} bridge
+$k = n-1$ requires an operator $J$ such that:
+\begin{align*}
+  J(x, y, y) &= \Mi{n-1}\app x \app y \app y, \\
+  J(x, x, z) &= z.
+\end{align*}
+Attempting the same construction:
+\[
+  J(x, y, z) = \Mi{n-1}\app x \app y \app
+    (\Mi{n}\app (\Mi{n-1}\app x \app y \app z)
+               \app (\Mi{n-1}\app x \app y \app z) \app z).
+\]
+Property~(1) still holds: $J(x, y, y) = \Mi{n-1}\app x \app y \app y$.
+But for property~(2):
+\[
+  J(x, x, z) = \Mi{n-1}\app x \app x \app
+    (\Mi{n}\app (\Mi{n}\app x \app z \app z)
+               \app (\Mi{n}\app x \app z \app z) \app z)
+  = \Mi{n}\app x \app z \app z,
+\]
+using \eqref{eq:step} and \eqref{eq:last}.  But
+$\Mi{n}\app x \app z \app z = z$ requires $x = z$
+by~\eqref{eq:last}, which is precisely the equality we are trying to
+establish.
+
+\begin{theorem}[Obstruction]
+For any $n \geq 3$, the bridge operator construction produces $n-2$
+valid bridges (covering $\Mi{1} \to \Mi{2} \to \cdots \to \Mi{n-1}$)
+but fails at the final step $\Mi{n-1} \to \mathrm{identity}$ due to
+the circularity: the \eqref{eq:last} axiom $\Mi{n}\app x \app x \app z
+= z$ requires $x = z$ in the position $\Mi{n}\app x \app z \app z$,
+which is the very equality under construction.
+\end{theorem}
+
+\subsection{Additional Strategies Explored}
+
+We systematically explored over ten alternative approaches for~$n=3$,
+each running into the same or a related obstruction:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Iterated bridge composition}: Composing $P_3$ with
+    itself or with $Q$-type operators.  The head property
+    ($P_3(x,a,a) = x$) is too aggressive --- it kills intermediate
+    structure.
+  \item \textbf{Reduction operator approach}: Defining
+    $\redop(x,z) := \Mi{2}\app x \app (\Mi{3}\app x \app z \app z)
+    \app (\Mi{3}\app x \app z \app z)$ and proving $x = \mu\,z.\,
+    \redop(x,z)$.  The residual diagonal lemma
+    (Lemma~\ref{lem:residual}) is proved, but collapsing $\redop$ to the
+    identity requires the full diagonal.
+  \item \textbf{T3/S3 auxiliary operators}: $T_3(x,y) = \mu\,z.\,
+    P_3(x,y,z)$ with $T_3(x,x) = \mu\,z.\,\Mi{2}\app x \app z \app z$,
+    and $S_3(x) = \mu\,z.\,\Mi{3}\app x \app z \app z$.  These produce
+    interesting identities but cannot close the reflexivity gap.
+  \item \textbf{Conditional inconsistency}: Assuming diagonal bridges
+    for $\Mi{2}$ and $\Mi{3}$ separately as hypotheses, inconsistency
+    follows cleanly.  This confirms the chain structure is sound; the
+    difficulty is in proving any single diagonal bridge.
+  \item \textbf{Building EquationSet~1 from EquationSet~$n$}: Any
+    attempt to compose operators into a single ternary term satisfying
+    both head \emph{and} last conditions fails, because the last
+    condition always demands $\Mi{n}\app x \app z \app z = z$.
+
+  \item \textbf{Nested fixpoints}: Using $\mu$ to create equalities
+    internally.  This introduces new fixpoints but doesn't resolve the
+    need for the ``outer'' equality $x = z$ at the critical position.
+\end{enumerate}
+
+
+\section{The \texorpdfstring{$n=4$}{n=4} Case: Further Evidence}
+\label{sec:n4}
+
+To confirm the generality of the obstruction, we carried out a parallel
+analysis for $n=4$.
+
+\subsection{Proven Infrastructure}
+
+All of the following are mechanically verified in Rocq:
+\begin{itemize}[nosep]
+  \item \textbf{Residual diagonal}: $A = \mu\,z.\,f(A, \Mi{3}\app A
+    \app z \app z)$ where $A = \mu\,x.\,f(x,x)$ --- identical form to
+    $n=3$.
+  \item \textbf{Head residual}: $x = \mu\,z.\,\Mi{2}\app x \app
+    (\Mi{3}\app x \app z \app z) \app (\Mi{3}\app x \app z \app z)$
+    --- again identical.  This is striking: the residual form involves
+    $\Mi{3}$ regardless of~$n$ (for $n \geq 3$).
+  \item \textbf{Bridge operators}: $P_4 := O_1$ bridges $\Mi{1} \to
+    \Mi{2}$; $Q_4 := O_2$ bridges $\Mi{2} \to \Mi{3}$.  Both are
+    strictly new compared to $n=3$ (which only has $P_3$).
+  \item \textbf{4-way mutual fixpoint}: Derived from the polymorphic
+    2-way principle by pairing three components.
+\end{itemize}
+
+\subsection{The Same Wall, Shifted}
+
+Using $P_4$ and $Q_4$ in a 2-way mutual fixpoint:
+\begin{align*}
+  F(a,b) &= \mu\,x.\,f(P_4(x,a,b),\; P_4(x,a,b)), \\
+  G(a,b) &= \mu\,y.\,f(Q_4(a,b,y),\; Q_4(a,b,y)).
+\end{align*}
+The bridge $A = B$ goes through because
+$P_4(A,A,B) = \Mi{2}\app A \app B \app B = Q_4(A,B,B)$.
+After $A = B$, the left side closes via
+$P_4(x,A,A) = x$ (bridge head property).  The result:
+\[
+  \mu\,x.\,f(x,x) = A =
+  \mu\,y.\,f(\Mi{3}\app A \app y \app y,\;
+             \Mi{3}\app A \app y \app y).
+\]
+This successfully eliminates two operator levels.  But the
+remaining $\{\Mi{3}, \Mi{4}\}$ subsystem has step and last equations
+but \emph{no head equation}: $\Mi{3}\app x \app y \app y \neq x$ in
+general.  The obstruction is identical to the core difficulty for~$n=3$.
+
+\begin{lemma}[Residual Diagonal]\label{lem:residual}
+Under an equation set of order~$n \geq 3$, for every
+$f : \Tm \to \Tm \to \Tm$, with $A := \mu\,x.\,f(x,x)$:
+\[
+  A = \mu\,z.\,f(A, \;\Mi{3}\app A \app z \app z).
+\]
+\end{lemma}
+
+This lemma, proved identically for $n=3$ and $n=4$ (and generalizable),
+represents the maximum information extractable from the 2-way fixpoint
+approach.
+
+
+\subsection{Comparative Summary}
+
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+& $n=2$ & $n=3$ & $n=4$ \\
+\hline
+Gap (steps) & 1 & 2 & 3 \\
+Bridge operators & --- & $P_3$ & $P_4, Q_4$ \\
+Free bridges & 1 (sufficient) & 1 & 2 \\
+Remaining gap & 0 & 1 & 1 \\
+Diagonal proved? & \checkmark & $\times$ & $\times$ \\
+\hline
+\end{tabular}
+\end{center}
+
+The pattern is clear: $n-2$ bridge operators are constructible, leaving
+a residual gap of exactly~1 step for all $n \geq 3$.  This last step
+is precisely the penultimate-to-last transition where the circularity
+lives.
+
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What the formalization shows.}
+The Rocq development provides confident mechanized proofs for $n \le 2$
+and a precise diagnosis of the obstruction for $n \ge 3$.  The
+obstruction is not an artifact of Rocq's type theory: it is a
+\emph{structural} property of the equation axioms.  The \eqref{eq:last}
+axiom $\Mi{n}\app x \app x \app y = y$ provides information only when
+the first two arguments are \emph{equal}, and the bridge construction
+requires this information at a point where the relevant equality is the
+conclusion, not a hypothesis.
+
+\paragraph{Possible escape routes.}
+Three directions remain open:
+\begin{enumerate}[nosep]
+  \item \textbf{Entirely different proof technique}: Logical relations,
+    realizability, or semantic arguments about the fixpoint combinator
+    that bypass operator-level term manipulation entirely.
+  \item \textbf{Weaker conclusions}: Perhaps $n \ge 3$ does not imply
+    full inconsistency, but only a weaker collapse (e.g., of a quotient
+    or a fragment of the term model).
+  \item \textbf{Stronger axioms}: Additional properties of~$\mu$ or the
+    equation set (e.g., monotonicity, continuity) might break the
+    circularity.
+\end{enumerate}
+
+\paragraph{The role of the Python search.}
+The schema search confirmed that the 3-way mutual fixpoint schema is
+optimal among structured candidates at the operator level.  No
+alternative schema achieves a better alignment score.  This provides
+additional evidence that the obstacle is inherent to the equation
+structure rather than a failure to find the right witness.
+
+
+\section{Algebraic Countermodel Program}
+\label{sec:algebraic-route}
+
+This section turns the algebraic route into explicit proof obligations.
+The objective is to build a \emph{nontrivial model} of our
+lambda-with-fixpoint axiom package in which an order-$n$ equation set
+(for some $n \ge 3$) holds while global collapse
+$\forall x.\, (\mu z.\,z)=x$ fails.
+
+\subsection{Two-Layer Strategy}
+
+The route has two layers.
+
+\paragraph{Layer A: Pure algebraic witness.}
+Find an algebra $\mathbf{A}$ with a ternary sequence
+$m_1,\dots,m_n$ satisfying the Hagemann--Mitschke equations:
+\[
+  m_1(x,y,y)=x,\qquad
+  m_i(x,x,y)=m_{i+1}(x,y,y),\qquad
+  m_n(x,x,y)=y,
+\]
+and such that $\mathbf{A}$ is nontrivial.
+
+\paragraph{Layer B: Realization in a reflexive lambda model.}
+Interpret these operations as elements/definable maps in a reflexive
+domain model (e.g. a Scott-style model) that also validates the
+fixpoint axioms used in our formalization.
+
+Layer~A is classical universal algebra.  Layer~B is denotational
+semantics.  A countermodel for our theory needs both.
+
+\subsection{Concrete Milestones}
+
+\paragraph{M1. Pick a finite algebraic seed.}
+Choose a concrete nontrivial algebra known to have an $n$-permutability
+chain (for $n=3$ first).  Extract explicit operation tables for
+$m_1,m_2,m_3$ and verify the equations by brute force.
+
+\paragraph{M2. Build a semantic wrapper with fixpoints.}
+Define a semantic universe where elements can represent endomaps and
+support least fixpoints (the role played by $\mu$).  The wrapper should
+separate:
+\begin{enumerate}[nosep]
+  \item algebraic equations on designated ternary operations;
+  \item fixpoint equations on continuous/self maps.
+\end{enumerate}
+
+\paragraph{M3. Realize the HM operations.}
+Interpret each algebraic operation $m_i$ as a term/element in the model
+so that application reproduces the intended ternary behavior.  This is
+the key encoding step.
+
+\paragraph{M4. Refute collapse.}
+Exhibit two denotations $a \neq b$ and show they remain distinct while
+all required HM equations hold.  This yields a genuine countermodel.
+
+\subsection{Current Status and Domain-Theory Pivot}
+
+The finite-algebra pipeline of Layer~A is now operational in the
+repository:
+\begin{enumerate}[nosep]
+  \item HM(3) seed search over finite magmas:
+    \nolinkurl{hm3_algebraic_seed_search.py}
+    (with optional isomorphism-aware deduplication).
+  \item JSON witness export and replay:
+    \nolinkurl{hm3_witnesses_size3.json},
+    \nolinkurl{hm3_witnesses_size3_iso.json}.
+  \item Rocq certificate generation and checking:
+    \nolinkurl{generate_hm3_certificates.py},
+    \nolinkurl{hm3_seed_certificate.v}, and generated files under
+    \nolinkurl{generated_certificates/}.
+\end{enumerate}
+
+As a baseline Layer~B feasibility test, finite-set semantics were
+checked directly in \nolinkurl{layer_b_finite_obstruction.py}.  For all
+finite carriers of size $\ge 2$, the global fixed-point axiom shape
+$\forall f.\, \mu f = f(\mu f)$ fails (there are fixed-point-free unary
+maps), so finite carriers cannot be full models of the current axiom
+package.
+
+To support the domain-theory transition, the repository now also
+contains initial Coq interfaces \nolinkurl{domain_model_interface.v}
+and \nolinkurl{domain_cpo_interface.v}, isolating Layer~B obligations
+for least fixed points, products, and continuity.  The bridge module
+\nolinkurl{domain_bridge.v} now connects these interfaces by deriving
+the lambda-style axioms from CPO-style assumptions.  A second bridge,
+\nolinkurl{domain_definable_bridge.v}, isolates a more realistic
+definable-fragment setting where fixpoint principles are derived only
+for designated definable maps.  The syntax module
+\nolinkurl{domain_definable_syntax.v} now provides a concrete
+var/app/mu definable fragment and corresponding closure lemmas feeding
+into this restricted bridge.
+
+Hence the project now pivots to genuine domain semantics.  The next
+technical objective is to construct a reflexive CPO-style model where:
+\begin{enumerate}[nosep]
+  \item $\mu$ is interpreted as a least fixed-point operator on
+    continuous endomaps,
+  \item mutual fixpoints are derived via products,
+  \item application is interpreted by a reflexive object,
+  \item the HM operators $M_i$ from Layer~A are realized as continuous
+    morphisms.
+\end{enumerate}
+
+The deliverable of this program is either:
+\begin{enumerate}[nosep]
+  \item a concrete nontrivial model (countermodel), or
+  \item a proof that the semantic realization step is impossible for the
+    chosen algebraic seeds under our current axiom package.
+\end{enumerate}
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented mechanized proofs that equation sets of orders~1 and~2
+are inconsistent in the untyped lambda calculus with fixpoints, and we
+have given a detailed structural analysis of why the natural proof
+techniques fail for orders $n \geq 3$.  The obstruction is precise: it
+lives at the penultimate-to-last operator transition I, where the
+\eqref{eq:last} axiom's precondition (equal first two arguments)
+coincides with the very equality the proof is trying to establish.
+
+The bridge operator construction --- which we verified for both $n=3$
+and $n=4$ --- shows that $n-2$ of the $n-1$ required bridges can always
+be built, but the final bridge is inherently circular.  Whether this
+circularity reflects a genuine independence result (i.e., that
+order-$n$ equation sets for $n \geq 3$ are consistent with fixpoint
+combinators) or merely a limitation of the current proof techniques
+remains an open question.
+
+
+\begin{thebibliography}{9}
+\bibitem{malcev}
+A.~I.~Mal'cev.
+\newblock On the general theory of algebraic systems.
+\newblock \emph{Mat. Sbornik}, 35(77):3--20, 1954.
+
+\bibitem{hagemann-mitschke}
+J.~Hagemann and A.~Mitschke.
+\newblock On $n$-permutable congruences.
+\newblock \emph{Algebra Universalis}, 3:8--12, 1973.
+\end{thebibliography}
+
+\end{document}

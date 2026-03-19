@@ -1,0 +1,56 @@
+[
+  {
+    "candidate_name": "rigid_baseline",
+    "b_form_after_ab": "f(M[2](B,B,y), M[2](B,B,y))",
+    "c_form_after_ab": "f(M[3](B,B,y), M[3](B,B,z))",
+    "likely_collapsed": false,
+    "forms_identical": false,
+    "complexity_b": 27,
+    "complexity_c": 27
+  },
+  {
+    "candidate_name": "nested_M2_in_F_arg1",
+    "b_form_after_ab": "f(M[2](B,B,y), M[2](B,B,y))",
+    "c_form_after_ab": "f(M[3](B,B,y), M[3](B,B,z))",
+    "likely_collapsed": false,
+    "forms_identical": false,
+    "complexity_b": 27,
+    "complexity_c": 27
+  },
+  {
+    "candidate_name": "nested_M3_in_F_arg1",
+    "b_form_after_ab": "f(M[2](B,B,y), M[2](B,B,y))",
+    "c_form_after_ab": "f(M[3](B,B,y), M[3](B,B,z))",
+    "likely_collapsed": false,
+    "forms_identical": false,
+    "complexity_b": 27,
+    "complexity_c": 27
+  },
+  {
+    "candidate_name": "nested_cascading_M2_M3",
+    "b_form_after_ab": "f(M[2](M[3](B,B,z),B,y), M[2](M[3](B,B,z),B,y))",
+    "c_form_after_ab": "f(M[3](B,B,y), M[3](B,B,z))",
+    "likely_collapsed": false,
+    "forms_identical": false,
+    "complexity_b": 47,
+    "complexity_c": 27
+  },
+  {
+    "candidate_name": "nested_staggered_M1_M3",
+    "b_form_after_ab": "f(M[2](B,M[1](y,y,B),y), M[2](B,M[1](y,y,B),y))",
+    "c_form_after_ab": "f(M[3](B,B,y), M[3](B,B,z))",
+    "likely_collapsed": false,
+    "forms_identical": false,
+    "complexity_b": 47,
+    "complexity_c": 27
+  },
+  {
+    "candidate_name": "user_suggestion_nested_pattern",
+    "b_form_after_ab": "f(M[2](B,M[3](y,y,z),M[3](y,y,z)), M[2](B,M[3](y,y,z),M[3](y,y,z)))",
+    "c_form_after_ab": "f(M[3](B,B,y), M[3](B,B,z))",
+    "likely_collapsed": false,
+    "forms_identical": false,
+    "complexity_b": 67,
+    "complexity_c": 27
+  }
+]

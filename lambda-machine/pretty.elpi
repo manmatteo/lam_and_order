@@ -1,0 +1,132 @@
+%% a small pretty-printing algebra
+kind doc type.
+kind mode type.
+
+type empty doc.
+type text string -> doc.
+type hardline doc.
+type break string -> doc.
+type nest int -> doc -> doc.
+type group doc -> doc.
+type flat mode.
+type broken mode.
+
+type (^^) doc -> doc -> doc.
+
+%% symbolic precedence levels for terms
+kind prec type.
+type pAtom   prec.   %% variables, constants — never need parens
+type pApp    prec.   %% application
+type pBinder prec.   %% mu-binder — lowest precedence
+
+%% wrapping contexts: which precedences need parentheses here?
+kind wctx type.
+type noWrap      wctx.  %% top-level / binder body: nothing needs parens
+type wrapBinders wctx.  %% left of application: only binders get parens
+type wrapAll     wctx.  %% right of application: binders AND apps get parens
+
+type render int -> doc -> string -> prop.
+type render_doc mode -> int -> int -> int -> doc -> string -> int -> prop.
+type flat_size doc -> int -> prop.
+type spaces int -> string -> prop.
+
+type parens doc -> doc -> prop.
+type brackets doc -> doc -> prop.
+type braces doc -> doc -> prop.
+type wrap wctx -> prec -> doc -> doc -> prop.
+type join_docs list doc -> doc -> doc -> prop.
+type vsep list doc -> doc -> prop.
+type sep list doc -> doc -> prop.
+type hsep list doc -> doc -> prop.
+type section string -> list doc -> doc -> prop.
+
+spaces N S :-
+  N =< 0,
+  S = "".
+spaces N S :-
+  N > 0,
+  N1 is N - 1,
+  spaces N1 S1,
+  S is " " ^ S1.
+
+flat_size empty 0.
+flat_size (text S) N :-
+  N is size S.
+flat_size hardline 1.
+flat_size (D1 ^^ D2) N :-
+  flat_size D1 N1,
+  flat_size D2 N2,
+  N is N1 + N2.
+flat_size (break S) N :-
+  N is size S.
+flat_size (nest _ D) N :-
+  flat_size D N.
+flat_size (group D) N :-
+  flat_size D N.
+
+render Width D S :-
+  render_doc broken Width 0 0 D S _. 
+
+render_doc _ _ _ Col empty "" Col.
+render_doc _ _ _ Col (text T) T Col1 :-
+  Col1 is Col + size T.
+render_doc M W I Col (D1 ^^ D2) S Col2 :-
+  render_doc M W I Col D1 S1 Col1,
+  render_doc M W I Col1 D2 S2 Col2,
+  S is S1 ^ S2.
+render_doc _ _ I _ hardline S I :-
+  spaces I Pad,
+  S is "\n" ^ Pad.
+render_doc flat _ _ Col (break Sep) Sep Col1 :-
+  Col1 is Col + size Sep.
+render_doc broken _ I _ (break _) S I :-
+  spaces I Pad,
+  S is "\n" ^ Pad.
+render_doc M W I Col (nest J D) S Col1 :-
+  I1 is I + J,
+  render_doc M W I1 Col D S Col1.
+render_doc _ W I Col (group D) S Col1 :-
+  Remaining is W - Col,
+  flat_size D N,
+  N =< Remaining,
+  render_doc flat W I Col D S Col1.
+render_doc _ W I Col (group D) S Col1 :-
+  Remaining is W - Col,
+  flat_size D N,
+  N > Remaining,
+  render_doc broken W I Col D S Col1.
+
+parens D ((text "(") ^^ D ^^ (text ")")).
+brackets D ((text "[") ^^ D ^^ (text "]")).
+braces D ((text "{") ^^ D ^^ (text "}")).
+
+%% structurally exhaustive parenthesization — every (wctx, prec) pair covered
+wrap noWrap      _       D D.
+wrap wrapBinders pAtom   D D.
+wrap wrapBinders pApp    D D.
+wrap wrapBinders pBinder D Out :- parens D Out.
+wrap wrapAll     pAtom   D D.
+wrap wrapAll     pApp    D Out :- parens D Out.
+wrap wrapAll     pBinder D Out :- parens D Out.
+
+join_docs [] _ empty.
+join_docs [D] _ D.
+join_docs [D1, D2 | DS] Sep Out :-
+  join_docs [D2 | DS] Sep Rest,
+  Out = D1 ^^ Sep ^^ Rest.
+
+vsep DS D :-
+  join_docs DS hardline D.
+
+sep DS D :-
+  join_docs DS (break " ") D.
+
+hsep DS D :-
+  join_docs DS (text " ") D.
+
+%% titled section: header on its own line, body indented by 2
+%% [] vs [_|_] are structurally disjoint — no cut needed
+section Title [] (text Title).
+section Title [R|RS] D :-
+  vsep [R|RS] Body,
+  D = text Title ^^ nest 2 (hardline ^^ Body).

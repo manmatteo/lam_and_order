@@ -11,6 +11,7 @@ type muC   cert -> cert -> prop.
 type muextE cert -> index -> cert -> cert -> prop.
 type rewE  cert -> index -> cert -> prop.
 type rewsymE  cert -> index -> cert -> prop.
+type rewrightE cert -> index -> cert -> prop.
 
 %% syntax
 kind term type.
@@ -23,5 +24,6 @@ type all (A -> equation) -> equation.
 type ex  (term -> equation) -> equation.
 
 %% shared hooks
+type idx_to_string index -> string -> prop.
 type print_state list (pair index term) -> list (pair index equation) -> equation -> prop.
 type prove cert -> list (pair index term) -> list (pair index equation) -> equation -> prop.

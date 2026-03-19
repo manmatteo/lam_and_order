@@ -11,3 +11,12 @@ allE
 m1
 rewsymE
 m1
+initC
+muextE
+z
+allE
+m1
+allE
+m1
+rewsymE
+m1

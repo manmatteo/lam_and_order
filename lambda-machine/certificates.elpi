@@ -44,6 +44,7 @@ type ask (option string) -> cert.
 type ask-next cert.
 type get_yes string -> prop.
 type stridx string -> index.
+type idx_to_string index -> string -> prop.
 type read_required string -> prop.
 idx_to_string (stridx S) S.
 read_required S :-
@@ -85,6 +86,10 @@ rewE (ask X) (stridx I) ask-next :-
 rewsymE (ask X) (stridx I) ask-next :-
   get_option X "rewsymE",
   print "Index for rewsymE: ",
+  read_required I.
+rewrightE (ask X) (stridx I) ask-next :-
+  get_option X "rewrightE",
+  print "Index for rewrightE: ",
   read_required I.
 muextE (ask X) (stridx I) ask-next ask-next :-
   get_option X "muextE",

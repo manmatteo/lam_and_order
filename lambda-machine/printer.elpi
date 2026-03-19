@@ -1,0 +1,117 @@
+%% name lookup using string comparison — fails cleanly on logic variables
+%% (no unification on terms, so no divergence on fresh pi-bound vars)
+pred lookup_name list (pair index term), term, index.
+lookup_name _ Tm _ :-
+  var Tm,
+  fail.
+lookup_name [H|_] Tm Out :-
+  H = pr I Y,
+  term_to_string Y SY, term_to_string Tm ST,
+  SY = ST,
+  Out = I.
+lookup_name [_|LS] Tm X :- lookup_name LS Tm X.
+
+%% -----------------------------------------------------------------
+%% doc builders
+%%
+%% Wrapping context (wctx) replaces numeric precedence:
+%%   noWrap      — top-level / binder body: nothing needs parens
+%%   wrapBinders — left of application: only binders get parens
+%%   wrapAll     — right of application: binders AND apps get parens
+%%
+%% Each term constructor knows its own natural prec (pAtom/pApp/pBinder)
+%% and passes it to `wrap` together with the wctx it received from
+%% its parent.  The 7 exhaustive (wctx, prec) clauses in pretty.elpi
+%% are structurally disjoint — no cut needed.
+%% -----------------------------------------------------------------
+type tm_to_doc       list (pair index term) -> wctx -> term -> doc -> prop.
+type equation_to_doc list (pair index term) -> equation -> doc -> prop.
+type tctx_to_docs    list (pair index term) -> list doc -> prop.
+type ectx_to_docs    list (pair index term) -> list (pair index equation) -> list doc -> prop.
+
+%% uninstantiated logic variable: print placeholder and do not descend
+tm_to_doc _ _ Tm (text "?") :-
+  var Tm.
+
+%% application  (natural prec: pApp)
+%%   left:  wrapBinders — mu gets parens, apps do not
+%%   right: wrapAll     — both mu and apps get parens
+tm_to_doc TCtx W (T1 #@ T2) D :-
+  tm_to_doc TCtx wrapBinders T1 D1,
+  tm_to_doc TCtx wrapAll     T2 D2,
+  AppDoc = group (D1 ^^ break " " ^^ D2),
+  wrap W pApp AppDoc D.
+
+%% mu-binder  (natural prec: pBinder)
+tm_to_doc TCtx W (mu T) D :-
+  pi x\ (
+    term_to_string x XS,
+    tm_to_doc ((pr (stridx XS) x) :: TCtx) noWrap (T x) BodyD,
+    MuDoc = group (text ("μ" ^ XS ^ ".") ^^ nest 2 (break " " ^^ BodyD)),
+    wrap W pBinder MuDoc D ).
+
+%% named term — lookup by string comparison
+%% placed after structural clauses so #@ and mu are matched first;
+%% the guard (not (var Tm)) prevents calling term_to_string on
+%% uninstantiated logic variables (which can diverge in ELPI)
+tm_to_doc TCtx W Tm D :-
+  lookup_name TCtx Tm X,
+  idx_to_string X S,
+  wrap W pAtom (text S) D.
+
+%% raw fallback: show the ELPI internal representation
+:if "RAW_EVARS" tm_to_doc _ W T D :-
+  term_to_string T S,
+  wrap W pAtom (text S) D.
+
+%% catch-all: unknown or uninstantiated term
+tm_to_doc _ _ _ (text "?").
+
+%% equation builders
+equation_to_doc TCtx (X == Y) D :-
+  tm_to_doc TCtx noWrap X DX,
+  tm_to_doc TCtx noWrap Y DY,
+  D = group (DX ^^ text " =" ^^ break " " ^^ DY).
+
+equation_to_doc TCtx (all E) D :-
+  pi x\ (
+    term_to_string x XS,
+    equation_to_doc ((pr (stridx XS) x) :: TCtx) (E x) BodyD,
+    D = group (text ("∀" ^ XS ^ ".") ^^ nest 2 (break " " ^^ BodyD)) ).
+
+equation_to_doc TCtx (ex E) D :-
+  pi x\ (
+    term_to_string x XS,
+    equation_to_doc ((pr (stridx XS) x) :: TCtx) (E x) BodyD,
+    D = group (text ("∃" ^ XS ^ ".") ^^ nest 2 (break " " ^^ BodyD)) ).
+
+%% context list builders — return list doc, joined by vsep at the end
+%% [] vs [_|_] are structurally disjoint — no cut needed
+tctx_to_docs [] [].
+tctx_to_docs (pr I T :: L) [Row | Rest] :-
+  idx_to_string I IS,
+  tm_to_doc ((pr I T) :: L) noWrap T TD,
+  Row = text IS ^^ text " : " ^^ nest 4 TD,
+  tctx_to_docs L Rest.
+
+ectx_to_docs _ [] [].
+ectx_to_docs TCtx (pr I E :: L) [Row | Rest] :-
+  idx_to_string I IS,
+  equation_to_doc TCtx E ED,
+  Row = text IS ^^ text " : " ^^ nest 4 ED,
+  ectx_to_docs TCtx L Rest.
+
+:if "PRINT" print_state TCtx ECtx G :-
+  tctx_to_docs TCtx TRows,
+  ectx_to_docs TCtx ECtx ERows,
+  equation_to_doc TCtx G GDoc,
+  section "Term Context:"     TRows TD,
+  section "Equation Context:" ERows ED,
+  section "Goal:"             [GDoc] GD,
+  StateDoc = TD ^^ hardline ^^ ED ^^ hardline ^^ GD,
+  render 80 StateDoc S,
+  print S.
+
+:if "PRINT" print_state _ _ _ :- print "Printer error".
+
+print_state _TCtx _ECtx _G.
