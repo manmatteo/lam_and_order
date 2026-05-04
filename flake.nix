@@ -26,6 +26,11 @@
             elpi = "*";
           };
         };
+        leo3 = pkgs.leo3-bin.overrideAttrs (oldAttrs: {
+          meta = (oldAttrs.meta or {}) // {
+          platforms = (oldAttrs.meta.platforms or []) ++ [ system ];
+          };
+        });
       in
       {
       legacyPackages = rocq-scope;
@@ -41,6 +46,9 @@
           rocq-mcp
           pytanque
           pkgs.lean4
+          pkgs.z3
+          pkgs.vampire
+	        leo3
         ];
       };
   });

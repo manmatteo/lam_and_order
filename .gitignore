@@ -5,3 +5,8 @@
 *.vo
 .vscode
 .envrc
+*.pdf
+*.log
+*.aux
+*.out
+*.pyc
