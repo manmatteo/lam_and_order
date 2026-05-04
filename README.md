@@ -15,11 +15,20 @@ advance to interesting proofs.
 
 ### notes
 
-This is a folder for various notes left by AI agents.
+This is a folder for various notes left by AI agents, capturing their attempts
+and all the accumulated insights.
+
+### sources
+
+TeX sources for relevant papers
+- `n_sottrattivita` : a paper showing that n-substractivity (that is,
+  permutability where one of the elements is the null elements) is coherent
+  with the lambda calculus.
 
 ### paper
 
-A final report, also currently mainly the output of various AI agents.
+A final report, aimed at human consumption, describing the problem and the
+results obtained.
 
 ### theories
 
@@ -28,13 +37,6 @@ and 3-permutability (Mal'cev set of order 2) in the Rocq proof assistant. Human
 made with AI assistance.
 In addition, various incomplete, AI-generated attempts at proving inconsistency
 of 4-permutability and 5-permutability are present.
-
-### sources
-
-TeX sources for relevant papers
-- `n_sottrattivita` : a paper showing that n-substractivity (that is,
-  permutability where one of the elements is the null elements) is coherent
-  with the lambda calculus.
 
 ### lean
 
