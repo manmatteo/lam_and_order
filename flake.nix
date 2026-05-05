@@ -5,21 +5,21 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixfiles.url = "path:/Users/matteo/repo/mmanighe/nixfiles";
-    nixfiles.inputs.nixpkgs.follows = "nixpkgs";
+    my-nixpkgs.url = "path:/Users/matteo/repo/mmanighe/my-nixpkgs";
+    my-nixpkgs.inputs.nixpkgs.follows = "nixpkgs";
     opam-nix.url = "github:tweag/opam-nix";
     opam-repository.url = "github:ocaml/opam-repository";
     opam-repository.flake = false;
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, nixfiles, flake-utils, opam-nix, opam-repository }:
+  outputs = { self, nixpkgs, my-nixpkgs, flake-utils, opam-nix, opam-repository }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        pytanque = nixfiles.packages.${system}.pytanque;
-        rocq-mcp = nixfiles.packages.${system}.rocq-mcp;
-        rocq-scope = nixfiles.lib.mkRocqScope {
+        pytanque = my-nixpkgs.packages.${system}.pytanque;
+        rocq-mcp = my-nixpkgs.packages.${system}.rocq-mcp;
+        rocq-scope = my-nixpkgs.lib.mkRocqScope {
           inherit nixpkgs opam-nix opam-repository system;
           query = {
             coq-lsp = "*";
@@ -37,7 +37,7 @@
       packages.default = nixpkgs.legacyPackages.${system}.bash;
       packages.rocq-mcp = rocq-mcp;
       packages.pytanque = pytanque;
-      devShells.default = nixfiles.lib.mkCommonDevShell {
+      devShells.default = my-nixpkgs.lib.mkCommonDevShell {
         inherit pkgs;
         extraBuildInputs = (with self.legacyPackages.${system}; [
           coq-lsp

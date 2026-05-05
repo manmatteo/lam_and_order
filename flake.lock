@@ -68,30 +68,30 @@
         "type": "github"
       }
     },
-    "nixfiles": {
+    "my-nixpkgs": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1773925011,
-        "narHash": "sha256-Pg4HaLw01fEP8fsKAq0Wjn2GyN82MmoVeq+S75PUl80=",
-        "path": "/Users/matteo/repo/mmanighe/nixfiles",
+        "lastModified": 1777974481,
+        "narHash": "sha256-QPYG5I57nFNH9JgKOdzrk94C3PncdFFut5wia8wNCr0=",
+        "path": "/Users/matteo/repo/mmanighe/my-nixpkgs",
         "type": "path"
       },
       "original": {
-        "path": "/Users/matteo/repo/mmanighe/nixfiles",
+        "path": "/Users/matteo/repo/mmanighe/my-nixpkgs",
         "type": "path"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1773628058,
-        "narHash": "sha256-hpXH0z3K9xv0fHaje136KY872VT2T5uwxtezlAskQgY=",
+        "lastModified": 1777826146,
+        "narHash": "sha256-wQ/iN5Zp5VIa3ebBibijPnLyKhor+xEbDy4d0goa9Zs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "f8573b9c935cfaa162dd62cc9e75ae2db86f85df",
+        "rev": "73c703c22422b8951895a960959dbbaca7296492",
         "type": "github"
       },
       "original": {
@@ -176,11 +176,11 @@
     "opam-repository_2": {
       "flake": false,
       "locked": {
-        "lastModified": 1773907322,
-        "narHash": "sha256-QpIiPEkKfqO+odLiFcj9JIM4qRwGXXkvTQsX+zm+H6A=",
+        "lastModified": 1777897134,
+        "narHash": "sha256-b+JlLyhBbdIGVSpY3ionLGHWWyX25sq3S23fBHms4cE=",
         "owner": "ocaml",
         "repo": "opam-repository",
-        "rev": "9f189ca4f94fbb5f0045820bf3c4ffafb21145ef",
+        "rev": "ade76687fbc9001333af45d7dd28419a7869b2ae",
         "type": "github"
       },
       "original": {
@@ -214,7 +214,7 @@
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixfiles": "nixfiles",
+        "my-nixpkgs": "my-nixpkgs",
         "nixpkgs": "nixpkgs",
         "opam-nix": "opam-nix",
         "opam-repository": "opam-repository_2"
