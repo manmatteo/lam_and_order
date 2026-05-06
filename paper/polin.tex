@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm,array}
+
+
+\begin{document}
+\title{Axioms for Polin Algebras}
+
+Taken from L. Fusco and F. Paoli, \emph{Enriched P\l onka sums}, Algebra Universalis 2026.
+
+
+A \emph{Polin algebra} is an algebra $\mathbf{P} = \langle P, \lor, \neg, \sim,
+0 \rangle$ of type $\tau = \langle 2,1,1,0\rangle$ satisfying the following
+identities:
+
+\begin{minipage}[t]{0.48\textwidth}
+\begin{align*}
+\text{(s1)} & \quad (x \lor y) \lor z \approx x \lor (y \lor z) \\
+\text{(s2)} & \quad x \lor y \approx y \lor x \\
+\text{(s3)} & \quad x \lor x \approx x \\
+\text{(s4)} & \quad 0 \lor x \approx x \\
+\text{(s5)} & \quad x \lor \sim 0 \approx \sim 0 \\
+\text{(e1)} & \quad \sim \sim \sim x \approx \sim x \\
+\text{(e2)} & \quad \sim \sim x \lor \sim \sim y \approx \sim \sim (x \lor y) \\
+\text{(e3)} & \quad \sim (x \lor y) \lor \sim x \approx \sim x \\
+\text{(e4)} & \quad x \lor \sim x \approx \sim 0 \\
+\text{(e5)} & \quad x \lor \sim (\sim y \lor \sim z) \approx \\
+            & \quad \sim (\sim (x \lor y) \lor \sim (x \lor z))
+\end{align*}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\begin{align*}
+\text{(i1)} & \quad \sim \neg x \approx \sim x \\
+\text{(i2)} & \quad x \lor \neg x \approx \sim \sim x \\
+\text{(i3)} & \quad \neg x \lor \neg (x \lor y) \approx \neg x \lor \neg \sim \sim y \\
+\text{(i4)} & \quad \neg \neg x \approx x \\
+\text{(i5)} & \quad x \lor \neg (\neg y \lor \neg z) \approx \\
+            & \quad \neg (\neg (x \lor y) \lor \neg (x \lor z)) \\
+\text{(i6)} & \quad \neg \sim \sim x \lor \neg \sim \sim y \approx \\
+            & \quad \neg \sim \sim (x \lor y) \\
+\text{(i7)} & \quad \sim \sim x \lor \neg \sim \sim y \approx \sim \sim (x \lor y)
+\end{align*}
+\end{minipage}
+
+\end{document}
