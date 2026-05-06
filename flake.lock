@@ -75,8 +75,8 @@
         ]
       },
       "locked": {
-        "lastModified": 1777974481,
-        "narHash": "sha256-QPYG5I57nFNH9JgKOdzrk94C3PncdFFut5wia8wNCr0=",
+        "lastModified": 1777981543,
+        "narHash": "sha256-UiJ3OPxT+LfxPzwcGnLDtgll6FJ7abpK3q75IznQKyM=",
         "path": "/Users/matteo/repo/mmanighe/my-nixpkgs",
         "type": "path"
       },

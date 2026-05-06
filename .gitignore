@@ -10,3 +10,6 @@
 *.aux
 *.out
 *.pyc
+*.dvi
+*.fdb_latexmk
+*.fls

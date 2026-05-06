@@ -48,6 +48,7 @@
           pkgs.lean4
           pkgs.z3
           pkgs.vampire
+          pkgs.texliveFull
 	        leo3
         ];
       };
