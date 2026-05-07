@@ -22,8 +22,9 @@
         rocq-scope = my-nixpkgs.lib.mkRocqScope {
           inherit nixpkgs opam-nix opam-repository system;
           query = {
-            coq-lsp = "*";
+            coq-lsp = "0.2.3+9.0";
             elpi = "*";
+            rocq-stdlib = "9.0.0";
           };
         };
         leo3 = pkgs.leo3-bin.overrideAttrs (oldAttrs: {
@@ -42,6 +43,7 @@
         extraBuildInputs = (with self.legacyPackages.${system}; [
           coq-lsp
           elpi
+          rocq-stdlib
         ]) ++ [
           rocq-mcp
           pytanque
