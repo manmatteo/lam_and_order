@@ -19,14 +19,14 @@
         pkgs = nixpkgs.legacyPackages.${system};
         pytanque = my-nixpkgs.packages.${system}.pytanque;
         rocq-mcp = my-nixpkgs.packages.${system}.rocq-mcp;
-        rocq-scope = my-nixpkgs.lib.mkRocqScope {
-          inherit nixpkgs opam-nix opam-repository system;
-          query = {
-            coq-lsp = "0.2.3+9.0";
-            elpi = "*";
-            rocq-stdlib = "9.0.0";
-          };
-        };
+        # rocq-scope = my-nixpkgs.lib.mkRocqScope {
+        #   inherit nixpkgs opam-nix opam-repository system;
+        #   query = {
+        #     coq-lsp = "0.2.3+9.0";
+        #     elpi = "*";
+        #     rocq-stdlib = "*";
+        #   };
+        # };
         leo3 = pkgs.leo3-bin.overrideAttrs (oldAttrs: {
           meta = (oldAttrs.meta or {}) // {
           platforms = (oldAttrs.meta.platforms or []) ++ [ system ];
@@ -34,19 +34,26 @@
         });
       in
       {
-      legacyPackages = rocq-scope;
+      # legacyPackages = rocq-scope;
       packages.default = nixpkgs.legacyPackages.${system}.bash;
       packages.rocq-mcp = rocq-mcp;
       packages.pytanque = pytanque;
-      devShells.default = my-nixpkgs.lib.mkCommonDevShell {
-        inherit pkgs;
-        extraBuildInputs = (with self.legacyPackages.${system}; [
-          coq-lsp
-          elpi
-          rocq-stdlib
-        ]) ++ [
+      devShells.default = pkgs.mkShell {
+        buildInputs = [
+          pkgs.git
+        ]
+        # ++ (with self.legacyPackages.${system}; [
+        #   coq-lsp
+        #   elpi
+        #   rocq-stdlib
+        # ])
+        ++ [
           rocq-mcp
           pytanque
+          pkgs.rocqPackages.stdlib
+          pkgs.rocqPackages.rocq-core
+          pkgs.coqPackages.coq-lsp
+          pkgs.ocamlPackages.elpi
           pkgs.lean4
           pkgs.z3
           pkgs.vampire
