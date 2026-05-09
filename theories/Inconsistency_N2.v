@@ -1,6 +1,7 @@
 (* Order Incompleteness for n=2: Higher-order Mal'cev *)
 
-Require Import Common Lia.
+Require Import Common Setoid.
+From Stdlib Require Import Lia.
 
 Section N2Scope.
   Context {E2 : EquationSet 2}.

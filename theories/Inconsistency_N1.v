@@ -1,6 +1,6 @@
 (* Order Incompleteness for n=1: Mal'cev condition *)
 
-Require Import Common.
+Require Import Common Setoid.
 
 
 Section N1Scope.
@@ -19,8 +19,8 @@ Section N1Scope.
     intro x.
     pose (A := fun y => μ z, M[1] @ x @ y @ z).
     transitivity (μ z, M[1] @ x @ (M[1] @ x @ (μ x, A x) @ A (μ x, A x)) @ z).
-    - info_auto with fold.
-    - unfold A. info_auto with fold unfold.
+    - auto with fold.
+    - unfold A. auto with fold unfold.
   Qed.
 
   Theorem Inconsistency : forall x, (μ z, z) = x.
@@ -49,7 +49,7 @@ Section N1Scope.
       fold_mu.
       simple apply @eq_refl.
 
-    - info_auto with fold unfold.
+    - auto with fold.
   Qed.
 
   Theorem Inconsistency2 : forall x, (μ z, z) = x.

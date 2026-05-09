@@ -1,6 +1,7 @@
 (* Order Incompleteness for n=3: Nested M operators *)
 
-Require Import Common Lia.
+Require Import Common Setoid.
+From Stdlib Require Import Lia.
 
 Section N3Scope.
   Context {E3 : EquationSet 3}.

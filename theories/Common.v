@@ -1,6 +1,7 @@
 (* Common definitions and utilities for Order Incompleteness proofs *)
 
-Require Import Relation_Definitions Setoid Morphisms Lia.
+Require Import Relation_Definitions Setoid Morphisms.
+From Stdlib Require Import Lia.
 
 Parameter Tm: Type.
 Parameter mu : (Tm -> Tm) -> Tm.
