@@ -76,18 +76,12 @@ Section CollapseScope.
     apply Hinv.
   Qed.
 
-  Theorem collapse_from_left_join_surjective :
-    (forall y, exists x, left_join x = y) ->
+  Theorem collapse_from_neg_sim_rows :
+    (exists n, forall y, neg_map y = J n y) ->
+    (exists s, forall y, sim_map y = J s y) ->
     forall x, x = zero.
   Proof.
-    intros Hsurj x.
-    destruct (Hsurj neg) as [n Hn].
-    destruct (Hsurj sim) as [s Hs].
-
-    assert (Hneg_row : forall y, neg_map y = J n y).
-    { intro y. unfold neg_map, J, left_join. now rewrite <- Hn. }
-    assert (Hsim_row : forall y, sim_map y = J s y).
-    { intro y. unfold sim_map, J, left_join. now rewrite <- Hs. }
+    intros [n Hneg_row] [s Hsim_row] x.
 
     assert (Hneg_id : forall y, neg_map y = y).
     { eapply row_involution_is_id; [exact Hneg_row | exact polin_i4]. }
@@ -109,6 +103,27 @@ Section CollapseScope.
     rewrite polin_s2 in Hx.
     rewrite polin_s4 in Hx.
     exact Hx.
+  Qed.
+
+  Theorem collapse_from_neg_sim_in_left_join_image :
+    (exists n, left_join n = neg) ->
+    (exists s, left_join s = sim) ->
+    forall x, x = zero.
+  Proof.
+    intros [n Hn] [s Hs].
+    apply collapse_from_neg_sim_rows.
+    - exists n. intro y. unfold neg_map, J, left_join. now rewrite <- Hn.
+    - exists s. intro y. unfold sim_map, J, left_join. now rewrite <- Hs.
+  Qed.
+
+  Theorem collapse_from_left_join_surjective :
+    (forall y, exists x, left_join x = y) ->
+    forall x, x = zero.
+  Proof.
+    intro Hsurj.
+    apply collapse_from_neg_sim_in_left_join_image.
+    - exact (Hsurj neg).
+    - exact (Hsurj sim).
   Qed.
 
   Variable enum : list U.
@@ -178,6 +193,49 @@ Section CollapseScope.
   Proof.
     apply collapse_from_left_join_surjective.
     apply finite_left_join_surjective.
+  Qed.
+
+  Corollary nontrivial_model_requires_neg_or_sim_out_of_left_join_image :
+    (exists a b : U, a <> b) ->
+    ~ ((exists n, left_join n = neg) /\ (exists s, left_join s = sim)).
+  Proof.
+    intros [a [b Hneq]] [[n Hn] [s Hs]].
+    pose proof (collapse_from_neg_sim_in_left_join_image
+                  (ex_intro _ n Hn) (ex_intro _ s Hs) a) as Ha.
+    pose proof (collapse_from_neg_sim_in_left_join_image
+                  (ex_intro _ n Hn) (ex_intro _ s Hs) b) as Hb.
+    apply Hneq.
+    transitivity zero.
+    - exact Ha.
+    - symmetry. exact Hb.
+  Qed.
+
+  Corollary nontrivial_model_requires_neg_or_sim_not_row_representable :
+    (exists a b : U, a <> b) ->
+    ~ ((exists n, forall y, neg_map y = J n y) /\
+       (exists s, forall y, sim_map y = J s y)).
+  Proof.
+    intros [a [b Hneq]] [[n Hn] [s Hs]].
+    pose proof (collapse_from_neg_sim_rows
+                  (ex_intro _ n Hn) (ex_intro _ s Hs) a) as Ha.
+    pose proof (collapse_from_neg_sim_rows
+                  (ex_intro _ n Hn) (ex_intro _ s Hs) b) as Hb.
+    apply Hneq.
+    transitivity zero.
+    - exact Ha.
+    - symmetry. exact Hb.
+  Qed.
+
+  Corollary nontrivial_model_with_sim_row_requires_neg_not_row_representable :
+    (exists a b : U, a <> b) ->
+    (exists s, forall y, sim_map y = J s y) ->
+    ~ (exists n, forall y, neg_map y = J n y).
+  Proof.
+    intros Hnontriv Hsim [n Hn].
+    apply (nontrivial_model_requires_neg_or_sim_not_row_representable Hnontriv).
+    split.
+    - exists n. exact Hn.
+    - exact Hsim.
   Qed.
 
   Corollary finite_model_singleton : forall x y : U, x = y.

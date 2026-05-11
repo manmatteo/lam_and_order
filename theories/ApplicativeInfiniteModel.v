@@ -477,6 +477,57 @@ Proof.
   discriminate.
 Qed.
 
+Lemma sim_not_in_left_join_image : forall x, app join x <> sim.
+Proof.
+  intros x H.
+  apply (f_equal (fun f => f 0)) in H.
+  simpl in H.
+  discriminate.
+Qed.
+
+Lemma neg_not_in_left_join_image : forall x, app join x <> neg.
+Proof.
+  intros x H.
+  apply (f_equal (fun f => f 0)) in H.
+  simpl in H.
+  discriminate.
+Qed.
+
+Lemma sim_map_is_left_join_row : forall x, sim_map x = J top x.
+Proof.
+  intro x.
+  rewrite J_spec.
+  rewrite app_sim.
+  rewrite join_comm.
+  symmetry.
+  apply join_top.
+Qed.
+
+Theorem neg_map_not_left_join_row_representable :
+  ~ exists c, forall x, neg_map x = J c x.
+Proof.
+  intros [c Hc].
+  pose proof (Hc zero) as Hz.
+  rewrite J_spec in Hz.
+  rewrite app_neg in Hz.
+  rewrite join_comm in Hz.
+  rewrite join_zero in Hz.
+  assert (c = top) as Hctop.
+  {
+    transitivity (neg_op zero).
+    - symmetry. exact Hz.
+    - apply stream_ext. intro n. unfold neg_op, zero, top. reflexivity.
+  }
+  pose proof (Hc top) as Htop.
+  rewrite Hctop in Htop.
+  rewrite J_spec in Htop.
+  rewrite app_neg in Htop.
+  rewrite join_top in Htop.
+  rewrite neg_top_zero in Htop.
+  apply (f_equal (fun f => f 0)) in Htop.
+  discriminate.
+Qed.
+
 Theorem left_join_not_surjective : exists y, forall x, app join x <> y.
 Proof.
   exists join.

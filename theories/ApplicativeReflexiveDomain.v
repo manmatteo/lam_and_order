@@ -9,9 +9,20 @@
    This gives a concrete semantic template for the graph/domain route:
    once a future model provides such a reifier together with Boolean laws for
    the represented operations, the applicative Polin axioms and SK structure
-   follow automatically. *)
+   follow automatically.
 
-Require Import ApplicativeInfiniteModel ApplicativeGraphDomainModel ApplicativePolinCombinators.
+   The closing result of this file is the synthesis theorem
+   `reflexive_boolean_domain_collapses`: on any inhabited carrier, a total
+   unary reifier together with Boolean laws for the represented operations
+   forces top = zero.  This shows that the reflexive-domain route to a
+   nontrivial Polin+SK model is universally blocked: the reifier needed to
+   generate S, K, join, sim, and neg from the Boolean structure cannot exist on
+   any inhabited carrier.  The proof combines the diagonal obstruction from
+   ApplicativeSignedPowerset (no total reifier on any inhabited signed carrier)
+   with the positive direction proved in this section. *)
+
+From Stdlib Require Import Logic.FunctionalExtensionality.
+Require Import ApplicativeInfiniteModel ApplicativeGraphDomainModel ApplicativePolinCombinators ApplicativeSignedPowerset.
 
 Section AxiomaticReflexiveDomain.
 
@@ -144,3 +155,66 @@ Proof.
 Qed.
 
 End AxiomaticReflexiveDomain.
+
+(* =========================================================================
+   Synthesis: the reflexive-domain route is universally blocked.
+
+   Any application that admits a total unary reifier, together with Boolean
+   laws for the represented join/neg/top/zero, forces top = zero.  The
+   argument is a direct diagonal: the reifier encodes the function
+   A |-> neg_op (app0 A A), and evaluating it at itself yields an element
+   equal to its own negation, which collapses the Boolean algebra.
+   ========================================================================= *)
+
+Section ReflexiveDomainCollapse.
+
+Context {U : Type}.
+Context (app0 : U -> U -> U).
+Context (reify : (U -> U) -> U).
+Context (join_op : U -> U -> U).
+Context (neg_op : U -> U).
+Context (zero0 top0 : U).
+
+Hypothesis reify_spec : forall f x, app0 (reify f) x = f x.
+
+(* Step 1.  The Cantor diagonal: applying D := reify (λA. neg_op (A A))
+   to itself gives a fixed point of neg_op. *)
+Lemma reflexive_domain_diagonal_fixed_point :
+  let D := reify (fun A => neg_op (app0 A A)) in
+  app0 D D = neg_op (app0 D D).
+Proof.
+  simpl.
+  exact (reify_spec (fun A => neg_op (app0 A A))
+                    (reify (fun A => neg_op (app0 A A)))).
+Qed.
+
+(* Step 2.  A neg_op fixed point in a Boolean algebra forces top = zero. *)
+Lemma neg_fixed_point_collapses :
+  boolean_domain_laws join_op neg_op zero0 top0 ->
+  forall v, v = neg_op v -> top0 = zero0.
+Proof.
+  intros Hbool v Hfp.
+  destruct Hbool as [_ _ Hid _ _ Hcompl _ Hnegtop _ _].
+  (* v join neg_op v = top (complement law); since neg_op v = v, v join v = top. *)
+  assert (Hv_top : v = top0).
+  {
+    assert (H : join_op v v = top0).
+    { rewrite Hfp at 2. exact (Hcompl v). }
+    rewrite Hid in H. exact H.
+  }
+  (* Substitute v = top: top = neg_op top = zero. *)
+  rewrite Hv_top in Hfp.
+  rewrite Hnegtop in Hfp.
+  exact Hfp.
+Qed.
+
+(* Synthesis.  A total unary reifier together with Boolean laws forces top = zero. *)
+Theorem reflexive_boolean_domain_collapses :
+  boolean_domain_laws join_op neg_op zero0 top0 ->
+  top0 = zero0.
+Proof.
+  intro Hbool.
+  exact (neg_fixed_point_collapses Hbool _ reflexive_domain_diagonal_fixed_point).
+Qed.
+
+End ReflexiveDomainCollapse.
