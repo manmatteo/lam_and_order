@@ -40,7 +40,18 @@ A full review of the repository (see `notes/REVIEW_2026-06-12.md`) established:
    `Admitted` and false as stated.  The "nested approach" notes are
    unsound (they confuse syntactic term structure with semantic equality).
 
-5. **Numbering warning.**  In this repository "order n" = n operators
+5. **An attack plan for the open case exists.**
+   `theories/ChainFromSelectors.v` reduces the order-3 chain (with
+   M1 := λxyz.x) to two selector equations on distinct heads plus a stuck
+   bridge; `notes/N3_ATTACK_PLAN.md` develops a staged Jacopini–Kuper
+   program (after Carraro–Salibra, LMCS 2013) whose completion would prove
+   the chain consistent and hence resolve order-incompleteness positively.
+   The keystone — confluence of a selector-conditional reduction — is open;
+   the note also explains why the same technique provably dies for n ≤ 2
+   (two selector patterns on a shared head) and why n = 3 escapes that
+   obstruction.
+
+6. **Numbering warning.**  In this repository "order n" = n operators
    (M₁…Mₙ).  Plotkin–Simpson proved inconsistency for 1 operator and
    Plotkin–Selinger for 2 operators (Selinger, TCS 2003); the case of 3
    operators (= 4-permutability) is open.  Several documents in the repo
