@@ -3,6 +3,14 @@
 *12 June 2026.  Status: research program with verified scaffolding, not a
 solution.  The keystone (Stage 1 confluence) is open.*
 
+*Revision, same day: the validation gate (§6) passed and the architecture
+was sharpened by three independent checks — the true Mal'cev failure mode
+is nested-residual policy asymmetry (§6.1); an η-critical pair forces the
+whole development into λβ rather than λβη (§6.2); a circular-join analysis
+forces (B) and (C) into the rewriting layer and (A) alone into the
+Jacopini–Kuper layer (§6.3).  The architecture of §3 is superseded by
+§6.4.*
+
 ## 0. Summary
 
 The open problem is the consistency of the order-3 Hagemann–Mitschke chain
@@ -130,7 +138,101 @@ n-permutability hierarchy — a pure-term reduction of the order-3 chain to
 a Mal'cev or order-2 system would make every 4-permutable variety
 3-permutable, which is false.
 
-## 5. If instead one wants inconsistency
+## 6. Validation and sharpening (second pass)
+
+### 6.1 The true Jacopini–Kuper failure mode at n ≤ 2
+
+Replaying proof-substitutability against the Mal'cev pair shows that
+*single* cross-attributed positions never break it: in pure λβ(η) a
+residual Ψ U V W attributable to both selector patterns forces
+U =. V =. W, so the two candidate replacement *values* are convertible and
+any one of them works.  Since substitutability must fail (otherwise J–K
+would prove Mal'cev consistent), the failure is elsewhere: it is the
+**replacement-policy asymmetry on nested residuals**.  The (x,y,y)-reading
+keeps the position-1 subtree and discards positions 2,3; the
+(x,x,y)-reading keeps position 3.  The kept and discarded subtrees carry
+their own labelled residuals (the Plotkin–Simpson fixpoint terms nest
+m-redexes inside m-redex arguments), and the extracted witness H must
+commit to *one* labelled subtree per position; the P/Q-flip then places
+contradictory demands on a single slot.  Two keep-policies on one head is
+fatal.  One policy per head is harmless: the policy is positionally
+determined for every instance.
+
+Consequence for the plan: stages must be single-equation, so that every
+labelled head has exactly one keep-policy.  The staged plan satisfies
+this by construction; interactions with *other* chain equations occur only
+as unlabelled base-rule firings, whose coherence is an equality in the
+base theory (m3 U U U = U via base-(B)), not a slot conflict.  This is the
+sharp, validated form of the selector-head separation argument of §2.
+
+### 6.2 An η-critical pair: the development must live in λβ
+
+If (B) is a rewrite rule  Ψ₃ M N P → P  (M ≈ N), then
+λx.Ψ₃ M N x  reduces to I by the rule but to the stuck partial
+application Ψ₃ M N by η: no common reduct, η-confluence fails.  (The
+λπ-precedent dodges this only because π's condition involves the last
+argument, so the bound variable blocks the rule.)  Remedy: build
+everything over **λβ**.  Genericity, the unorderability zigzag, the chain
+itself, and Selinger's problem statement are all η-free; the J–K
+infrastructure (operational definiteness via the λβ Genericity Lemma,
+factorization, confluence) must simply be set up in its β-versions.
+
+### 6.3 Circular joins: (A) cannot be a rewrite rule
+
+Making all three equations rules creates the overlap on Ψ₂ M N P with
+M ≈ N ≈ P: the (A)-rule yields M, the (C)-rule yields m3 M P P → P, and
+joinability of M with P is precisely confluence applied to an ≈-pair —
+circular.  By contrast B-alone and C-alone have only trivial overlaps
+(same rule, same condition, same result), and B/C have disjoint heads.
+So the rewriting layer can carry exactly (B) and (C), and (A) must be
+handled at the Jacopini–Kuper layer.  This reproduces, for a structural
+reason, the λπ/λπφ division of labor (π in rewriting, φ in J–K).
+
+### 6.4 Revised architecture
+
+- **Stage R (rewriting).**  T₂ := λβ + the conditional rules
+      Ψ₃ M N P → P          when M ≈ N      (B-rule, heads in 𝒢_β(m3))
+      Ψ₂ M N P → m3 M P P   when M ≈ N      (C-rule, heads in 𝒢_β(m2))
+  Confluence by conditional parallel reduction, with the condition treated
+  as an oracle equivalence ≈ that is substitutive and reduction-closed,
+  then closed off by a least-fixpoint stratification (T₀ := λβ,
+  T_{k+1} := conversion of β ∪ rules(T_k)).  Structural points in favor:
+  the cycle 𝒢_β of a zero-term contains no abstraction, so β never
+  overlaps the rule spine; rules fired inside discarded arguments are
+  absorbed by reduction-closure of ≈; duplication in the C-rule result is
+  β-style; B-B and C-C overlaps are trivial; B-C overlaps do not exist.
+  Consistency of T₂ is then free: K and K* are rule-normal, so
+  K =_{T₂} K* would contradict confluence.
+- **Stage J (Jacopini–Kuper).**  T₃ := T₂ + (A), with
+  P := λxy.m2 x y y (unsolvable), Q := K.  Single equation, single
+  keep-policy (position 1).  Operational definiteness: λβ Genericity.
+  Substitutability: the λπφ template, with one new case — a labelled
+  (A)-residual fired by the base C-rule, whose replacement coherence is
+  the base equality m3 U W W =_{T₂} m3 U U U =_{T₂} U, available
+  because U ≈ V (firing condition) and V =. W (co-descendants) put all
+  three arguments in one base-class.  Non-circular: both equalities are
+  already derived at firing time.
+
+T₃ consistent ⇒ the chain is consistent with λβ (ChainFromSelectors.v)
+⇒ order-incompleteness, with unorderability of every model mechanized
+(HMUnorderable.v).
+
+### 6.5 Revised milestone list
+
+1. Stage R confluence, written airtight (conditional parallel reduction
+   with oracle ≈; fixpoint bookkeeping; β-factorization).  Tractable but
+   the bulk of the work.
+2. λβ-versions of the J–K infrastructure (their proofs use βη throughout;
+   genericity and Böhm-separation of K, K* hold already in λβ).
+3. Stage J at the rigor of their lem:proof-subst, including the
+   fired-residual coherence case and the nested-residual single-policy
+   bookkeeping of §6.1.
+4. Full-rigor write-up of the Mal'cev failure (§6.1) — both as the
+   validation appendix and as a result of independent interest: it
+   delimits exactly which equation systems the J–K method can ever prove
+   consistent.
+
+## 7. If instead one wants inconsistency
 
 The same analysis says where to look: show that the cross-pattern
 ambiguity of §2 can be *forced through the bridge*, i.e. exhibit fixpoint
