@@ -236,7 +236,109 @@ T₃ consistent ⇒ the chain is consistent with λβ (ChainFromSelectors.v)
    delimits exactly which equation systems the J–K method can ever prove
    consistent.
 
-## 7. If instead one wants inconsistency
+## 7. REFUTATION OF STAGE J (third pass, same day): the copy-observation no-go
+
+Stage J as architected is impossible.  Operational definiteness of
+P := λxy.m2 x y y w.r.t. Q := K **fails over T₂**, by an explicit
+counterexample:
+
+    F := λp. m3 (p K K*) (m2 K K* K*) I
+
+F P ↠β m3 (m2 K K* K*) (m2 K K* K*) I, and the (B)-rule fires by
+*reflexivity of its condition on literal copies*, yielding I; whereas
+F Q ↠β m3 K (m2 K K* K*) I, where the condition K ≈ m2 K K* K* is
+refutable by the Stage R confluence theorem (the right side is forever
+m2-headed).  So F P =_{T₂} I but F Q ≠_{T₂} I, against operational
+definiteness with N := I.
+
+The mechanism is fundamental, not an artifact of the conditioned rules:
+the pure scheme m3 x x y = y already fires on literal copies, so **any
+base containing one selector scheme allows contexts to observe the
+syntactic identity of any further unsolvable by planting a copy of its
+residual**.  The symmetric order (add (A) first over λβ — which works,
+being the φ-analogue — then (B)) fails the same way:
+F := λp. m2 I (p X Y) (m3 X X Y) observes P_B := λxy.m3 x x y over
+λβ + (A).
+
+**No-go.**  The Jacopini–Kuper method (in its operational-definiteness
+formulation) can add at most one selector scheme over a selector-free
+base; the chain needs two.  Selector schemes are equality tests, and two
+equality tests observe each other's unsolvables.  This retroactively
+explains the design of λπ/λπφ: a conditional rule is J–K-compatible only
+if its *result is unobservable* (their π returns the unsolvable Ω);
+selector results are maximally observable.
+
+What survives, and what changes:
+
+- The Stage R theorem stands: T₂ = λβ + (B) + (C) is consistent, with a
+  confluent presentation.  Its role changes from "base for Stage J" to
+  (i) evidence that the two-thirds fragment is tame and (ii) the source
+  of the refutation tool (K ≉_{T₂} m2 K K* K*).
+- T₃ = T₂ + (A) is *not* shown inconsistent by the counterexample —
+  observation is not contradiction.  The problem is open again, with the
+  obstruction map sharpened: semantic models are dead (HMUnorderable.v),
+  and the only published syntactic technology is provably dead beyond
+  one selector.
+- New keystone, consistency direction: the raw syntactic system
+  {β, m2 M N N → M, m3 M M P → P, m2 M M P → m3 M P P} — non-left-linear
+  (Klop zone).  Its algebraic critical pairs all join through
+  m2 M M M → M; the open question is β-interaction.  Confluence may fail
+  à la Klop, but consistency does not require confluence; candidate
+  tools: CR modulo, decreasing diagrams on marked systems, or direct
+  normal-form separation invariants.
+- New weapon, inconsistency direction: copy-observation.  The chain
+  schemes let terms test equality-with-a-copy; a derivation that routes
+  one term through two observation channels with conflicting outcomes
+  would collapse the theory.  This is sharper than the diagonal-bridge
+  targets and should be searched systematically (also mechanically, by
+  ATP, over the syntactic rules).
+
+## 9. Fourth pass: copy-congruence derivations — half the wall is down
+
+The copy-observation phenomenon of §7, run through *congruence* (a
+λ-theory replaces convertible subterms), is a derivation engine inside
+T₃ = λβ + (A) + (B) + (C).  Mechanized in
+`theories/SelectorTheoryDerivations.v` (hypothesis-only, compiles):
+
+- d₂ := μy.μz.m2 x y z **= x**.  Unfolding gives m2 x (W₀W₀)(W₁W₁) with
+  both arguments β-convertible to d₂; congruence merges the copies; (A)
+  fires.  Hence DB2 holds in T₃ (both sides equal x).
+- μz.m2 x x z **= x** (substituting d₂ = x under the outer unfold, ξ).
+- μz.m3 x z z **= x** (by (C) pointwise) — the left half of DB3, the
+  previously unreachable target, *derived*.
+
+Consequently the repo's biconditional (inconsistency ⟺ DB2 ∧ DB3)
+specializes in T₃ to a single equation:
+
+    T₃ inconsistent  ⟺  T₃ ⊢ d₃ = x,   where d₃ := μy.μz.m3 x y z.
+
+(If d₃ = x then x = μz.m3 x x z = μz.z by (B) + ξ: total collapse.)
+The protecting asymmetry is exactly the Hagemann–Mitschke pattern
+alternation: double-μ manufactures convertible copies in argument
+positions 2,3, which (A) consumes (hence d₂ died) but (B) — needing
+positions 1,2, where position 1 holds the free x — does not.  Note
+d₃ = m3 x d₃ d₃ = m2 x x d₃: the same regular tree as the *pinned*
+fixpoint μz.m3 x z z = x, so T₃-consistency requires separating two
+fixpoints of one map after one of them has been forced equal to x.
+
+Strategic consequence — both outcomes of the single remaining question
+are decisive:
+
+- d₃ = x derivable ⟹ T₃ inconsistent ⟹ the selector instantiation
+  dies (the abstract chain stays open: these derivations use M1 := proj
+  essentially — the abstract analogues only reach fixpoint equations
+  like d₂ = M1 x x d₂), and copy-congruence becomes the candidate
+  engine for a general inconsistency proof.
+- d₃ ≠ x, i.e. T₃ consistent ⟹ the chain is consistent ⟹
+  order-incompleteness is resolved positively.
+
+The battlefield for d₃: the three-rule conditioned rewriting system
+(now with fire-(A)), whose single hard critical pair is the §6.3
+circular join — m2 U V W with U ≈ V ≈ W reduces to both U and W, and
+joining them is fixpoint-uniqueness for w ↦ m3 x w w, i.e. essentially
+d₃ = x again.  Everything funnels into this one point.
+
+## 8'. If instead one wants inconsistency (superseded in part by §7 and §9)
 
 The same analysis says where to look: show that the cross-pattern
 ambiguity of §2 can be *forced through the bridge*, i.e. exhibit fixpoint

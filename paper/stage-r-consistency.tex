@@ -396,17 +396,21 @@ By \texttt{theories/ChainFromSelectors.v}, the order-3 chain is
 consistent with $\lambda\beta$ --- and order-incompleteness follows ---
 as soon as the selector equation $m_2\,x\,y\,y = x$ can be added
 consistently to $\Ttwo$.  Proposition~\ref{prop:noA} shows this is a
-genuine extension.  The plan (Stage J of
-\texttt{notes/N3\_ATTACK\_PLAN.md}) is the Jacopini--Kuper method over
-the confluent base $\Ttwo$, with $P := \lambda x y.\,m_2\,x\,y\,y$
-(unsolvable) and $Q := K$: operational definiteness is the
-$\lambda\beta$ Genericity Lemma; proof-substitutability requires the
-labelled-residual bookkeeping, where the single new phenomenon relative
-to Carraro--Salibra's $\lambda\pi\phi$ proof is a labelled
-$(A)$-residual fired by the base $(C)$-rule, whose replacement coherence
-is the base equality $m_3\,U\,W\,W \approx m_3\,U\,U\,U \approx U$,
-available non-circularly at firing time.  The required factorization
-lemma ($\beta$-steps can be advanced before rule steps) and the
-$\lambda\beta$ versions of the Jacopini--Kuper infrastructure remain to
-be written.
+genuine extension.  \emph{Warning} (added after the first version of
+this draft): the natural plan --- the Jacopini--Kuper method over
+$\Ttwo$ with $P := \lambda x y.\,m_2\,x\,y\,y$ and $Q := K$ --- is
+\emph{refuted} by an explicit counterexample to operational
+definiteness: with $F := \lambda p.\,m_3\,(p\,K\,K^*)\,
+(m_2\,K\,K^*\,K^*)\,I$ one has $F\,P =_{\Ttwo} I$ (the $(B)$-rule fires
+by reflexivity on literal copies) but $F\,Q \neq_{\Ttwo} I$ (by
+Theorem~\ref{thm:t2}, since $K \not\approx m_2\,K\,K^*\,K^*$).  More
+generally, any base containing one selector scheme lets contexts
+observe the syntactic identity of any further unsolvable by planting a
+copy of its residual, so the Jacopini--Kuper method can add at most one
+selector scheme; the chain needs two.  See
+\texttt{notes/N3\_ATTACK\_PLAN.md}, \S7 and \S9: the remaining
+consistency question for $\Ttwo + (A)$ is equivalent to the single
+equation $\mu y.\mu z.\,m_3\,x\,y\,z = x$ being underivable, all other
+diagonal targets having become theorems of the extended theory
+(\texttt{theories/SelectorTheoryDerivations.v}).
 \end{document}
