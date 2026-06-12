@@ -4,7 +4,13 @@ Require Import ApplicativeCollapse ApplicativeSignedSKSafeBoundary.
 (* =========================================================================
    Frontier summary for the Polin + SK exploration.
 
-   Live question:
+   RESOLVED (June 2026): the question below has a NEGATIVE answer.
+   ApplicativePolinInconsistency.v proves no_nontrivial_polin_sk_model:
+   every model of applicative_polin_sk_axioms is trivial, via a fixpoint
+   obstruction (Y gives fixpoints to the derived ∼ and ¬, and the Polin
+   identities collapse any algebra in which both have fixpoints).
+
+   Original live question:
      Does there exist a nontrivial model of applicative_polin_sk_axioms?
 
    Settled facts already formalized in this repository:
