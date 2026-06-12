@@ -1,0 +1,412 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Lam}{\Lambda}
+\newcommand{\redb}{\to_\beta}
+\newcommand{\red}{\to_{\approx}}
+\newcommand{\reds}{\twoheadrightarrow_{\approx}}
+\newcommand{\pred}{\Rightarrow}
+\newcommand{\G}[1]{\mathcal{G}_{#1}}
+\newcommand{\sub}[2]{[#1/#2]}
+\newcommand{\conv}{\mathrel{\approx}}
+\newcommand{\Ttwo}{\mathcal{T}_2}
+
+\title{Stage R: a confluent and consistent presentation of\\
+$\lambda\beta$ + two thirds of the order-3 chain}
+\author{}
+\date{June 2026 --- working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $m_2, m_3$ be two closed unsolvable $\lambda$-terms whose
+$\beta$-reduction graphs are disjoint finite cycles of applications
+(zero-terms in the sense of Carraro--Salibra).  We prove that the
+$\lambda$-theory $\Ttwo$ generated over $\lambda\beta$ (no $\eta$) by the
+conditional rules
+\[
+  m_3\,M\,N\,P \to P
+  \quad\text{and}\quad
+  m_2\,M\,N\,P \to m_3\,M\,P\,P
+  \qquad\text{whenever } M \approx_{\Ttwo} N
+\]
+is consistent, and that the rules together with $\beta$ form a confluent
+reduction whose convertibility coincides with $\Ttwo$.  In particular
+$\lambda\beta$ is consistent with the two chain equations
+$m_3\,x\,x\,y = y$ and $m_2\,x\,x\,y = m_3\,x\,y\,y$.  This is Stage~R of
+the program of \texttt{notes/N3\_ATTACK\_PLAN.md}: it reduces the
+order-incompleteness problem (consistency of the full order-3
+Hagemann--Mitschke chain) to the addition of the single selector equation
+$m_2\,x\,y\,y = x$ over the confluent base $\Ttwo$ by the
+Jacopini--Kuper method.
+\end{abstract}
+
+\section{Preliminaries}
+
+We work with the set $\Lam$ of untyped $\lambda$-terms modulo
+$\alpha$-conversion, with $\beta$-reduction $\redb$ and \emph{no}
+$\eta$-rule.  $M \sub{N}{x}$ denotes capture-avoiding substitution.
+Application associates to the left, so $m\,M\,N\,P$ abbreviates
+$((m\,M)\,N)\,P$.
+
+\begin{definition}[Zero-terms]\label{def:zero}
+A closed term $\Theta$ is a \emph{zero-term} if its set of
+$\beta$-reducts $\G{}(\Theta) := \{\,\Psi : \Theta \redb^* \Psi\,\}$ is
+finite and forms a single cycle in which:
+\begin{enumerate}
+\item every $\Psi \in \G{}(\Theta)$ is an application, not an
+  abstraction;
+\item every $\Psi \in \G{}(\Theta)$ contains exactly one
+  $\beta$-redex, and contracting it yields again an element of
+  $\G{}(\Theta)$;
+\item no element of $\G{}(\Theta)$ is of the form $\Psi'\,M$ with
+  $\Psi' \in \G{}(\Theta)$;
+\item no element of $\G{}(\Theta)$ occurs as a proper subterm of an
+  element of $\G{}(\Theta)$.
+\end{enumerate}
+\end{definition}
+
+Zero-terms exist in abundance: Carraro and Salibra exhibit an infinite
+family $\Theta_n$ ($n \ge 0$) of pairwise non-interconvertible zero-terms
+with pairwise disjoint reduction graphs.  For $\Theta \equiv \Theta_1$,
+with $B \equiv \lambda x. x(\lambda y. yx)$ and $C \equiv \lambda z. zB$,
+the graph is the $3$-cycle
+$BC \redb C(\lambda y.yC) \redb (\lambda y.yC)B \redb BC$, and
+conditions (1)--(3) are immediate by inspection (each node is an
+application of two terms outside the cycle, with its unique redex at the
+root).  Every zero-term is unsolvable.
+
+\textbf{Standing assumptions.}  Fix two zero-terms $m_2, m_3$ with
+$\G{2} := \G{}(m_2)$ and $\G{3} := \G{}(m_3)$ disjoint, and such that
+conditions (3) and (4) also hold across the two graphs: no element of
+either graph is of the form $\Psi'\,M$ with $\Psi'$ in either graph, and
+no element of either graph occurs as a proper subterm of an element of
+the other.  (Taking $m_2 := \Theta_3$, $m_3 := \Theta_4$ works, by
+inspection of the cycle nodes, whose proper subterms are abstractions
+and variable-headed applications.)
+
+\begin{lemma}[Unique spine decomposition]\label{lem:spine}
+If $T \equiv \Psi\,M_1\cdots M_k$ with $\Psi \in \G{2} \cup \G{3}$ and
+$k \ge 0$, then $\Psi$, $k$ and the $M_i$ are uniquely determined by $T$.
+\end{lemma}
+
+\begin{proof}
+Suppose $T \equiv \Psi\,M_1\cdots M_k \equiv \Psi'\,M'_1\cdots M'_j$ with
+$\Psi, \Psi'$ in the graphs and, say, $j \le k$.  Comparing the
+application spines of $T$, the prefix of length $k - j$ gives
+$\Psi' \equiv \Psi\,M_1\cdots M_{k-j}$.  If $k > j$ this exhibits
+$\Psi'$ as an application whose head is a graph element, contradicting
+condition~(3) of Definition~\ref{def:zero} (and its cross-graph
+analogue).  Hence $k = j$, $\Psi \equiv \Psi'$, $M_i \equiv M'_i$.
+\end{proof}
+
+\section{The conditional reduction}
+
+Throughout this section, $\approx$ denotes an arbitrary binary relation
+on $\Lam$ subject to the hypotheses (O1)--(O2) stated below; it is a
+parameter (an ``oracle''), not yet the theory we are constructing.
+
+\begin{definition}[The reduction $\red$]\label{def:red}
+$\red$ is the contextual closure of the following three rule schemes:
+\begin{align*}
+(\beta)\quad & (\lambda x.M)\,N \;\to\; M\sub{N}{x} \\
+(B)\quad & \Psi_3\,M\,N\,P \;\to\; P
+  && \text{if } \Psi_3 \in \G{3} \text{ and } M \conv N\\
+(C)\quad & \Psi_2\,M\,N\,P \;\to\; m_3\,M\,P\,P
+  && \text{if } \Psi_2 \in \G{2} \text{ and } M \conv N
+\end{align*}
+\end{definition}
+
+\begin{definition}[Oracle hypotheses]\label{def:oracle}
+\begin{itemize}
+\item[(O1)] $\approx$ is an equivalence relation containing $\red$
+  (hence containing $\redb$ and closed under
+  $\red$-conversion): if $M \red N$ then $M \approx N$.
+\item[(O2)] $\approx$ is substitutive and a congruence:
+  $M \approx N$ implies $M\sub{L}{x} \approx N\sub{L}{x}$, and
+  $\approx$ is compatible with application and abstraction.
+\end{itemize}
+\end{definition}
+
+Note the deliberate design: the conditions of $(B)$ and $(C)$ mention
+$\approx$ itself, and (O1) makes rule applicability invariant under
+reduction of the condition arguments, in both directions.  This is the
+engine of the confluence proof.
+
+\begin{remark}[No $\eta$]\label{rem:eta}
+With $\eta$ the system is \emph{not} confluent: for $M \conv N$ closed,
+$\lambda x.\Psi_3\,M\,N\,x$ reduces to $\lambda x.x$ by $(B)$ and to the
+stuck partial application $\Psi_3\,M\,N$ by $\eta$, and the two have no
+common reduct.  This is why the entire development lives over
+$\lambda\beta$.
+\end{remark}
+
+\section{Parallel reduction and confluence}
+
+\begin{definition}[Parallel reduction]\label{def:par}
+$\pred$ is defined inductively:
+\begin{enumerate}
+\item $x \pred x$ for every variable $x$;
+\item if $M \pred M'$ then $\lambda x.M \pred \lambda x.M'$;
+\item if $M \pred M'$ and $N \pred N'$ then $M\,N \pred M'\,N'$;
+\item if $M \pred M'$ and $N \pred N'$ then
+  $(\lambda x.M)\,N \pred M'\sub{N'}{x}$;
+\item if $M \pred M'$, $N \pred N'$, $P \pred P'$, $\Psi_3 \in \G{3}$
+  and $M \conv N$, then $\Psi_3\,M\,N\,P \pred P'$;
+\item if $M \pred M'$, $N \pred N'$, $P \pred P'$, $\Psi_2 \in \G{2}$
+  and $M \conv N$, then $\Psi_2\,M\,N\,P \pred m_3\,M'\,P'\,P'$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{lem:par-basic}
+(i) $\pred$ is reflexive.
+(ii) ${\red} \subseteq {\pred} \subseteq {\reds}$.
+(iii) If $M \pred N$ then $M \conv N$.
+\end{lemma}
+
+\begin{proof}
+(i) Induction on $M$ using clauses 1--3.
+(ii) First inclusion: a single $\red$-step is a $\pred$-step with
+reflexivity in all unaffected positions; note that the conditions of
+$(B)$, $(C)$ are exactly the conditions of clauses 5, 6.  Second
+inclusion: induction on $\pred$; every clause decomposes into a sequence
+of $\red$-steps, the conditions holding by assumption.  (For clause 5,
+$\Psi_3\,M\,N\,P \red P \reds P'$.)
+(iii) By (ii) and (O1).
+\end{proof}
+
+\begin{lemma}[Fireability is $\pred$-invariant]\label{lem:fire}
+Let $M \pred M'$ and $N \pred N'$.  Then $M \conv N$ iff
+$M' \conv N'$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:par-basic}(iii), $M \conv M'$ and $N \conv N'$; the
+claim follows since $\approx$ is an equivalence (O1).
+\end{proof}
+
+\begin{lemma}[Head stability]\label{lem:head}
+If $\Psi \in \G{i}$ and $\Psi \pred X$ then $X \in \G{i}$.
+\end{lemma}
+
+\begin{proof}
+$\Psi$ contains exactly one $\beta$-redex
+(Definition~\ref{def:zero}(2)) and no $(B)$- or $(C)$-redex: a rule
+redex inside $\Psi$ would have a graph element as head, hence as a
+proper subterm of $\Psi$, contradicting condition (4) and its
+cross-graph version.  Hence $X$ is obtained by contracting a subset of
+$\{$the unique $\beta$-redex$\}$, so $X \equiv \Psi$ or $X$ is the next
+node of the cycle; both are in $\G{i}$.
+\end{proof}
+
+\begin{lemma}[Substitution]\label{lem:subst}
+If $M \pred M'$ and $N \pred N'$ then
+$M\sub{N}{x} \pred M'\sub{N'}{x}$.
+\end{lemma}
+
+\begin{proof}
+Induction on the derivation of $M \pred M'$.  Clauses 1--4 are the
+standard Tait--Martin-L\"of cases.  Clause 5: $M \equiv
+\Psi_3\,A\,B\,P \pred P' \equiv M'$ with $A \conv B$.  Since $\Psi_3$
+is closed, $M\sub{N}{x} \equiv \Psi_3\,A\sub{N}{x}\,B\sub{N}{x}\,
+P\sub{N}{x}$; by (O2), $A\sub{N}{x} \conv B\sub{N}{x}$; by the induction
+hypothesis $P\sub{N}{x} \pred P'\sub{N'}{x}$; clause 5 applies.  Clause
+6 is analogous, using closedness of $m_3$:
+$(m_3\,A'\,P'\,P')\sub{N'}{x} \equiv
+m_3\,A'\sub{N'}{x}\,P'\sub{N'}{x}\,P'\sub{N'}{x}$.
+\end{proof}
+
+\begin{definition}[Complete development]\label{def:star}
+$M^*$ is defined by induction on $M$:
+\begin{itemize}
+\item $x^* := x$; \quad $(\lambda x.M)^* := \lambda x.M^*$;
+\item if $M \equiv \Psi_3\,A\,B\,P$ with $\Psi_3 \in \G{3}$ and
+  $A \conv B$:\quad $M^* := P^*$;
+\item else if $M \equiv \Psi_2\,A\,B\,P$ with $\Psi_2 \in \G{2}$ and
+  $A \conv B$:\quad $M^* := m_3\,A^*\,P^*\,P^*$;
+\item else if $M \equiv (\lambda x.A)\,B$:\quad $M^* := A^*\sub{B^*}{x}$;
+\item else if $M \equiv A\,B$:\quad $M^* := A^*\,B^*$.
+\end{itemize}
+\end{definition}
+
+This is well defined: by Lemma~\ref{lem:spine} the rule-redex
+decompositions are unique; a rule redex is never a $\beta$-redex (its
+spine functions $\Psi$, $\Psi\,A$, $\Psi\,A\,B$ are applications or
+graph elements, never abstractions, by Definition~\ref{def:zero}(1));
+and $(B)$/$(C)$ redexes are distinguished by their heads
+($\G{2} \cap \G{3} = \emptyset$).
+
+\begin{lemma}[Takahashi]\label{lem:takahashi}
+If $M \pred N$ then $N \pred M^*$.
+\end{lemma}
+
+\begin{proof}
+Induction on $M$, with a case analysis on the last clause of
+$M \pred N$ and on the case of Definition~\ref{def:star} that applies to
+$M$.
+
+\emph{Variables, abstractions:} immediate by the induction hypothesis.
+
+\emph{$M \equiv \Psi_3\,A\,B\,P$ with $A \conv B$} (so
+$M^* \equiv P^*$).  Subcase $N \equiv P'$ via clause 5 (with
+$P \pred P'$): by the induction hypothesis $P' \pred P^*$.  Subcase
+$N \equiv \Psi'_3\,A'\,B'\,P'$ via clause 3 (componentwise, with
+$\Psi_3 \pred \Psi'_3$ etc.): by Lemma~\ref{lem:head},
+$\Psi'_3 \in \G{3}$; by Lemma~\ref{lem:fire}, $A' \conv B'$; by the
+induction hypothesis $P' \pred P^*$; hence clause 5 gives
+$N \pred P^* \equiv M^*$.  No other clause can derive $M \pred N$:
+clause 4 would require the spine function $\Psi_3\,A\,B$ to be an
+abstraction, and clause 6 would require $\Psi_3 \in \G{2}$.
+
+\emph{$M \equiv \Psi_2\,A\,B\,P$ with $A \conv B$} (so
+$M^* \equiv m_3\,A^*\,P^*\,P^*$).  Subcase $N \equiv m_3\,A'\,P'\,P'$
+via clause 6: by the induction hypothesis $A' \pred A^*$ and
+$P' \pred P^*$; clause 3 (twice) with $m_3 \pred m_3$ gives
+$N \pred m_3\,A^*\,P^*\,P^* \equiv M^*$.  Subcase
+$N \equiv \Psi'_2\,A'\,B'\,P'$ via clause 3: as before
+(Lemmas~\ref{lem:head} and \ref{lem:fire}) clause 6 applies to $N$ and
+yields $N \pred m_3\,A^*\,P^*\,P^*$.
+
+\emph{$M \equiv (\lambda x.A)\,B$} (so $M^* \equiv A^*\sub{B^*}{x}$).
+Standard: subcase $N \equiv A'\sub{B'}{x}$ via clause 4: by the
+induction hypothesis and Lemma~\ref{lem:subst},
+$A'\sub{B'}{x} \pred A^*\sub{B^*}{x}$.  Subcase
+$N \equiv (\lambda x.A')\,B'$ via clause 3: clause 4 on $N$ with the
+induction hypothesis.
+
+\emph{$M \equiv A\,B$, no case above applies} (so
+$M^* \equiv A^*\,B^*$).  Then $M \pred N$ can only be derived by
+clause~3: clause~4 would require $A$ to be an abstraction, making $M$ a
+$\beta$-redex, and clauses 5--6 would require the fireability condition
+on $M$'s own spine arguments, which fails in this case.  So
+$N \equiv A'\,B'$ with $A \pred A'$, $B \pred B'$, and the induction
+hypothesis with clause~3 gives $N \pred A^*\,B^*$.  (It is irrelevant
+whether $N$ itself happens to be fireable --- by Lemma~\ref{lem:fire} it
+is not --- since clause~3 applies to every application.)
+\end{proof}
+
+\begin{theorem}[Parametric confluence]\label{thm:confluence}
+Under (O1)--(O2), $\pred$ has the diamond property, and hence $\red$ is
+confluent.
+\end{theorem}
+
+\begin{proof}
+If $M \pred N_1$ and $M \pred N_2$, then
+$N_1 \pred M^*$ and $N_2 \pred M^*$ by Lemma~\ref{lem:takahashi}.
+Confluence of $\red$ follows from
+${\red} \subseteq {\pred} \subseteq {\reds}$
+(Lemma~\ref{lem:par-basic}) by the usual tiling argument.
+\end{proof}
+
+\section{Tying the knot: the theory $\Ttwo$}
+
+\begin{definition}[Stratification]\label{def:strata}
+Set $\approx_0 := {=_\beta}$ and, inductively, let
+$\to_{(k)}$ be the reduction of Definition~\ref{def:red} with oracle
+$\approx_k$, and $\approx_{k+1} :=$ the conversion (equivalence and
+contextual closure) generated by $\to_{(k)}$.  Finally
+$\approx_\omega := \bigcup_k \approx_k$ and
+$\Ttwo := \approx_\omega$.
+\end{definition}
+
+\begin{lemma}\label{lem:fixpoint}
+(i) The chain $(\approx_k)$ is increasing.
+(ii) Each $\approx_k$ is substitutive and a congruence.
+(iii) $\approx_\omega$ equals the conversion generated by
+$\to_{(\omega)}$, the reduction with oracle $\approx_\omega$.
+Consequently $\approx_\omega$ satisfies (O1) and (O2) for the reduction
+$\to_{(\omega)}$.
+\end{lemma}
+
+\begin{proof}
+(i) The rules are monotone in the oracle (conditions occur positively),
+so $\approx_k \subseteq \approx_{k+1}$ follows by induction, the base
+case being ${=_\beta} \subseteq \approx_1$.
+(ii) Induction on $k$.  $\approx_0$ is substitutive and a congruence.
+If $\approx_k$ is substitutive, then $\to_{(k)}$ is substitutive: rule
+heads and $m_3$ are closed, and the conditions are preserved under
+substitution by the induction hypothesis; hence its conversion
+$\approx_{k+1}$ is substitutive, and it is a congruence by
+construction (contextual closure).
+(iii) ($\subseteq$) A generator of $\approx_\omega$ lies in some
+$\approx_{k+1}$, i.e.\ is a conversion of $\to_{(k)}$-steps; since
+$\approx_k \subseteq \approx_\omega$, every $\to_{(k)}$-step is a
+$\to_{(\omega)}$-step.  ($\supseteq$) A $\to_{(\omega)}$-step has a
+condition $M \approx_\omega N$, which (being a single pair in an
+increasing union) lies in some $\approx_k$; hence the step is a
+$\to_{(k)}$-step and its conversion is contained in
+$\approx_{k+1} \subseteq \approx_\omega$.
+\end{proof}
+
+\begin{theorem}\label{thm:t2}
+$\to_{(\omega)}$ is confluent, its conversion is exactly $\Ttwo$, and
+$\Ttwo$ is a consistent $\lambda$-theory (without $\eta$) containing the
+equations
+\[
+  m_3\,x\,x\,y = y
+  \qquad\text{and}\qquad
+  m_2\,x\,x\,y = m_3\,x\,y\,y .
+\]
+\end{theorem}
+
+\begin{proof}
+Confluence: Theorem~\ref{thm:confluence} applies with
+$\approx := \approx_\omega$ by Lemma~\ref{lem:fixpoint}(iii).
+The conversion of $\to_{(\omega)}$ is $\approx_\omega = \Ttwo$ by the
+same lemma, and $\Ttwo$ is a congruence, substitutive, and contains
+$\beta$: a $\lambda$-theory.  The two equations are instances of $(B)$
+and $(C)$ with syntactically equal condition arguments
+($x \approx_\omega x$ by reflexivity).
+Consistency: $K \equiv \lambda x.\lambda y.x$ and
+$K^* \equiv \lambda x.\lambda y.y$ contain no application, hence no
+$\beta$- or rule redex: both are $\to_{(\omega)}$-normal.  If
+$K \approx_\omega K^*$ then by confluence (Church--Rosser) they would
+have a common reduct, hence $K \equiv K^*$, a contradiction.
+\end{proof}
+
+\begin{proposition}[The third equation is not yet there]\label{prop:noA}
+$\Ttwo \not\vdash m_2\,x\,y\,y = x$.
+\end{proposition}
+
+\begin{proof}
+$m_2\,x\,y\,y$ has spine head $m_2 \in \G{2}$ and condition arguments
+$x, y$.  Reduction inside the head stays in $\G{2}$
+(Lemma~\ref{lem:head}); the $(C)$-rule would require
+$x \approx_\omega y$ for distinct variables, which by confluence and
+normality of $x, y$ would force $x \equiv y$; the $(B)$-rule requires a
+$\G{3}$-head.  Hence every reduct of $m_2\,x\,y\,y$ is of the form
+$\Psi_2\,x\,y\,y$ and never equals the normal form $x$.  By confluence,
+$m_2\,x\,y\,y \not\approx_\omega x$.
+\end{proof}
+
+\section{Outlook}
+
+By \texttt{theories/ChainFromSelectors.v}, the order-3 chain is
+consistent with $\lambda\beta$ --- and order-incompleteness follows ---
+as soon as the selector equation $m_2\,x\,y\,y = x$ can be added
+consistently to $\Ttwo$.  Proposition~\ref{prop:noA} shows this is a
+genuine extension.  The plan (Stage J of
+\texttt{notes/N3\_ATTACK\_PLAN.md}) is the Jacopini--Kuper method over
+the confluent base $\Ttwo$, with $P := \lambda x y.\,m_2\,x\,y\,y$
+(unsolvable) and $Q := K$: operational definiteness is the
+$\lambda\beta$ Genericity Lemma; proof-substitutability requires the
+labelled-residual bookkeeping, where the single new phenomenon relative
+to Carraro--Salibra's $\lambda\pi\phi$ proof is a labelled
+$(A)$-residual fired by the base $(C)$-rule, whose replacement coherence
+is the base equality $m_3\,U\,W\,W \approx m_3\,U\,U\,U \approx U$,
+available non-circularly at firing time.  The required factorization
+lemma ($\beta$-steps can be advanced before rule steps) and the
+$\lambda\beta$ versions of the Jacopini--Kuper infrastructure remain to
+be written.
+\end{document}

@@ -220,8 +220,12 @@ T₃ consistent ⇒ the chain is consistent with λβ (ChainFromSelectors.v)
 ### 6.5 Revised milestone list
 
 1. Stage R confluence, written airtight (conditional parallel reduction
-   with oracle ≈; fixpoint bookkeeping; β-factorization).  Tractable but
-   the bulk of the work.
+   with oracle ≈; fixpoint bookkeeping; β-factorization).
+   **STATUS: drafted in full in `paper/stage-r-consistency.tex`**
+   (parametric confluence by a Takahashi complete-development argument;
+   stratified fixpoint theory T₂; consistency of T₂ = λβ + (B) + (C);
+   non-derivability of (A) in T₂.  β-factorization is not needed for
+   Stage R itself; it remains on the list for Stage J.)
 2. λβ-versions of the J–K infrastructure (their proofs use βη throughout;
    genericity and Böhm-separation of K, K* hold already in λβ).
 3. Stage J at the rigor of their lem:proof-subst, including the
