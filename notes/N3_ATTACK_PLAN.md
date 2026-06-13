@@ -236,6 +236,50 @@ T₃ consistent ⇒ the chain is consistent with λβ (ChainFromSelectors.v)
    delimits exactly which equation systems the J–K method can ever prove
    consistent.
 
+## 10. The confluence route cannot reach the full chain (verified-diamond pass)
+
+After machine-verifying the Stage R diamond (theories/StageR_Par.v,
+axiom-free), a strategic check shows the confluence route is a dead end
+for order-incompleteness, for a reason independent of the Stage J
+refutation:
+
+**The (A)/(C) critical pair is irreconcilable.**  Treat (A) as a rewrite
+rule m2 M N P -> M when N ~ P.  On the redex m2 M N P with M ~ N ~ P both
+(A) and (C) fire:
+
+    m2 M N P --(A)-->  M
+    m2 M N P --(C)-->  m3 M P P --(B, M~P)--> P
+
+Confluence requires M and P to have a COMMON REDUCT.  But M, P are
+arbitrary terms that are only ~-convertible; they have a common reduct
+solely by confluence itself.  In the verified diamond this is a
+par_A/par_C case whose witness cannot be constructed -- not a gap in the
+proof but a genuine obstruction.  Conditions cannot separate the overlap
+(both rules need the same m2-head and their guards can hold together),
+and priority/ordering would break the equational reading.
+
+Combined with Section 7 (Jacopini-Kuper cannot add a second selector),
+**both** ways of incorporating (A) into the confluent/J-K framework are
+closed.  Stage R handles only (B),(C) -- precisely the part that is not
+the difficulty.  Consequence: completing the Stage R formalization
+(stratified oracle + concrete zero-terms) would yield a genuine verified
+theorem (consistency of (B),(C) for the specific unsolvables Theta3,
+Theta4) but would NOT prove order-incompleteness.
+
+Net position after the whole investigation:
+- Semantic models: impossible (HMUnorderable.v -- every model order-free).
+- Confluent conditional rewriting: reaches (B),(C); cannot add (A).
+- Jacopini-Kuper: can add one selector; cannot add two.
+- The entire remaining difficulty is the single equation d3 = x
+  (collapse_iff_d3, SelectorTheoryDerivations.v), equivalently whether
+  the two fixpoints of w |-> m3 x w w can be separated after one is
+  pinned to x.  This is the open crux and is not addressed by any route
+  tried here.
+
+The verified diamond remains a correct, reusable confluence result; it
+just does not bear on the open problem.  Order-incompleteness for n=3
+stays open, now with a fully mapped obstruction.
+
 ## 7. REFUTATION OF STAGE J (third pass, same day): the copy-observation no-go
 
 Stage J as architected is impossible.  Operational definiteness of
