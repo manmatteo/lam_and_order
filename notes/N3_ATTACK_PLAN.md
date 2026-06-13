@@ -236,6 +236,43 @@ T₃ consistent ⇒ the chain is consistent with λβ (ChainFromSelectors.v)
    delimits exactly which equation systems the J–K method can ever prove
    consistent.
 
+## 11. Diagnosis of the circling: the diagonal lemma is probably INDEPENDENT
+
+Meta-observation (and it is correct): every route -- Polin, Stage R
+confluence, Jacopini-Kuper, the copy-congruence derivations -- drains back
+to one diagonal lemma, d3 = x, i.e. DB3, i.e. mu y mu z. m3 x y z = x.
+This is the same wall as the long-Admitted diagonal_n3.
+
+But the circling has a cause worth stating once, so it is not repeated:
+
+- d3 = x is a fixpoint-UNIQUENESS statement: x is a fixpoint of
+  g(w) = m3 x w w (since m3 x x x = x by (B)), and d3 is the canonical
+  nested mu-fixpoint; d3 = x asks them to coincide.  In the pure
+  lambda-calculus nothing orders fixpoints, so coincidence is not forced:
+  d3 = x is the shape of an INDEPENDENT statement, not a provable one.
+
+- The A/C critical pair that breaks confluence (M, P must share a reduct
+  whenever M ~ N ~ P) is the SAME phenomenon as d3 =/= x.  Non-confluence
+  here is benign -- it is the model having room.  This is exactly the
+  profile of Klop's surjective pairing: a CONSISTENT lambda-theory whose
+  reduction is not Church-Rosser, for the same non-left-linear reason.
+
+- All accumulated evidence (algebraic skeleton robustly satisfiable; mu
+  doing the essential work; no local forcing; non-confluence benign)
+  points to the chain being CONSISTENT, hence the diagonal lemma being
+  independent.
+
+Consequence -- the corrected target:
+
+  STOP trying to PROVE the diagonal lemma (that is the inconsistency
+  side, and the statement is probably false).  The task is to BUILD an
+  order-free model in which d3 =/= x: a Klop-style consistency argument
+  for a non-confluent, non-left-linear, UNORDERABLE extension of lambda
+  beta.  This is genuinely untried here and is strictly harder than
+  surjective pairing (which has ordered models; the chain, by
+  HMUnorderable.v, cannot).  Whether such a construction exists is the
+  open frontier; nothing in this repo settles it.
+
 ## 10. The confluence route cannot reach the full chain (verified-diamond pass)
 
 After machine-verifying the Stage R diamond (theories/StageR_Par.v,
