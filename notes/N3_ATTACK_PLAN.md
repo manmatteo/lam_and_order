@@ -236,42 +236,60 @@ T₃ consistent ⇒ the chain is consistent with λβ (ChainFromSelectors.v)
    delimits exactly which equation systems the J–K method can ever prove
    consistent.
 
-## 11. Diagnosis of the circling: the diagonal lemma is probably INDEPENDENT
+## 11. Diagnosis of the circling: one yes/no, not an independence
 
-Meta-observation (and it is correct): every route -- Polin, Stage R
-confluence, Jacopini-Kuper, the copy-congruence derivations -- drains back
-to one diagonal lemma, d3 = x, i.e. DB3, i.e. mu y mu z. m3 x y z = x.
-This is the same wall as the long-Admitted diagonal_n3.
+Meta-observation (correct): every route -- Polin, Stage R confluence,
+Jacopini-Kuper, the copy-congruence derivations -- drains back to one
+diagonal lemma, d3 = x, i.e. DB3, i.e. mu y mu z. m3 x y z = x, the same
+wall as the long-Admitted diagonal_n3.
 
-But the circling has a cause worth stating once, so it is not repeated:
+CORRECTION to an earlier loose claim: d3 = x is NOT "independent".  By
+collapse_iff_d3 (SelectorTheoryDerivations.v),
+
+    (forall x. d3 x = x)  <->  (forall x y. x = y),
+
+so the universal statement is LOGICALLY EQUIVALENT to inconsistency.  It
+is therefore provable iff the chain (T3) is inconsistent, and in every
+consistent model it is uniformly false.  There is no consistent theory
+with both a validating and a refuting model of the universal statement:
+the refuting side IS consistency, the validating side IS collapse.  (Only
+a single instance d3 a = a for a fixed a could vary across models of a
+consistent theory; that instance is not the load-bearing statement.)
+
+So the situation is a single open yes/no:
+
+- T3 inconsistent  => d3 = x derivable; we are missing the derivation.
+- T3 consistent    => d3 = x underivable and false in the term model.
+
+Why it resists, precisely:
 
 - d3 = x is a fixpoint-UNIQUENESS statement: x is a fixpoint of
-  g(w) = m3 x w w (since m3 x x x = x by (B)), and d3 is the canonical
-  nested mu-fixpoint; d3 = x asks them to coincide.  In the pure
-  lambda-calculus nothing orders fixpoints, so coincidence is not forced:
-  d3 = x is the shape of an INDEPENDENT statement, not a provable one.
+  g(w) = m3 x w w (since m3 x x x = x by (B)), d3 the canonical nested
+  mu-fixpoint; d3 = x asks them to coincide.  Nothing in pure lambda-beta
+  orders fixpoints, so coincidence is not forced syntactically -- which is
+  why no reformulation has produced a derivation.
 
 - The A/C critical pair that breaks confluence (M, P must share a reduct
   whenever M ~ N ~ P) is the SAME phenomenon as d3 =/= x.  Non-confluence
-  here is benign -- it is the model having room.  This is exactly the
-  profile of Klop's surjective pairing: a CONSISTENT lambda-theory whose
-  reduction is not Church-Rosser, for the same non-left-linear reason.
+  here is benign -- the model has room.  Profile of Klop's surjective
+  pairing: a CONSISTENT lambda-theory whose reduction is not
+  Church-Rosser, for the same non-left-linear reason.
 
-- All accumulated evidence (algebraic skeleton robustly satisfiable; mu
-  doing the essential work; no local forcing; non-confluence benign)
-  points to the chain being CONSISTENT, hence the diagonal lemma being
-  independent.
+Reconciling with HMUnorderable.v: that result kills ORDERED models, not
+all models.  A consistent T3 automatically has its term model (order-
+free).  Hence "build a model", "prove T3 consistent", and "show d3 = x
+underivable" are literally ONE task.  The unorderability does not make it
+impossible; it removes every standard (ordered) construction, which is why
+it is hard and open.
 
-Consequence -- the corrected target:
-
-  STOP trying to PROVE the diagonal lemma (that is the inconsistency
-  side, and the statement is probably false).  The task is to BUILD an
-  order-free model in which d3 =/= x: a Klop-style consistency argument
-  for a non-confluent, non-left-linear, UNORDERABLE extension of lambda
-  beta.  This is genuinely untried here and is strictly harder than
-  surjective pairing (which has ordered models; the chain, by
-  HMUnorderable.v, cannot).  Whether such a construction exists is the
-  open frontier; nothing in this repo settles it.
+Honest assessment of direction: evidence (algebraic skeleton robustly
+satisfiable; mu doing the essential work; benign non-confluence) leans
+WEAKLY toward consistency, i.e. d3 = x false/underivable, settled only by
+an order-free term-model argument (Klop-style, strictly harder than
+surjective pairing, which has ordered models).  But "weakly": CL is
+inconsistent at the analogous small case, and the total absence of any
+constructible model is itself evidence for inconsistency.  Genuinely
+open; this repo does not settle it.
 
 ## 10. The confluence route cannot reach the full chain (verified-diamond pass)
 
