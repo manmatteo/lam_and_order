@@ -413,4 +413,18 @@ consistency question for $\Ttwo + (A)$ is equivalent to the single
 equation $\mu y.\mu z.\,m_3\,x\,y\,z = x$ being underivable, all other
 diagonal targets having become theorems of the extended theory
 (\texttt{theories/SelectorTheoryDerivations.v}).
+\emph{Correction (November 2026):} In fact, the theory $\Ttwo + (A)$ is
+\emph{inconsistent} with $\lambda\beta$.  Choosing $M_1 := \lambda xyz.\,x$
+in the order-3 chain reduces it to $(A)$, $(C)$, $(B)$ on $(m_2, m_3)$,
+which is literally the \emph{order-2} Hagemann--Mitschke chain
+(3-permutability), already inconsistent by Plotkin--Selinger (2003).
+Concretely, the remaining equation $\mu y.\mu z.\,m_3\,x\,y\,z = x$ IS
+provable in $\Ttwo + (A)$ via the order-2 Diagonal Lemma and Beki\'c mutual
+fixpoints (machine-checked axiom-free in
+\texttt{theories/SelectorTheoryDerivations.v} and soundly over internal
+$\lambda\beta$-theories in \texttt{theories/HM\_Mu\_Results.v}).
+Theorem~\ref{thm:t2} therefore establishes a confluent and consistent
+presentation of two thirds of the \emph{order-2} chain, not the open
+order-3 chain; see \texttt{notes/REVIEW\_2026-11-29.md} for a genuinely
+4-permutable single-selector reduction and its Jacopini--Kuper obstruction.
 \end{document}

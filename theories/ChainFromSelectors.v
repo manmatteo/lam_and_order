@@ -1,3 +1,22 @@
+(* WARNING (November 2026):
+   The theorems below are algebraically true, but the reduction strategy is
+   INCONSISTENT with the lambda calculus!  Setting p1 := \xyz.x forces (m2, m3)
+   to satisfy:
+
+     (A)  m2 x y y = x
+     (C)  m2 x x y = m3 x y y
+     (B)  m3 x x y = y
+
+   which is LITERALLY the order-2 Hagemann-Mitschke chain (3-permutability)
+   on (m2, m3) -- already known inconsistent with lambda-beta (Plotkin-Selinger
+   2003; proved soundly without global axioms in theories/HM_Mu_Results.v,
+   theorem hm2_inconsistent, and directly in theories/SelectorTheoryDerivations.v,
+   theorem T3_inconsistent).
+
+   For a genuinely 4-permutable (non-3-permutable) reduction with only ONE
+   selector equation, see the self-dual reduction (self_dual_is_order3_chain)
+   in theories/HM_Mu_Results.v and notes/REVIEW_2026-11-29.md. *)
+
 (* The order-3 Hagemann-Mitschke chain reduces to a selector-and-bridge
    system in which no operator carries two selector equations.
 

@@ -11,6 +11,15 @@ forces (B) and (C) into the rewriting layer and (A) alone into the
 Jacopini–Kuper layer (§6.3).  The architecture of §3 is superseded by
 §6.4.*
 
+*REFUTATION (29 November 2026, see §12 and `notes/REVIEW_2026-11-29.md`):
+the `ChainFromSelectors` instantiation `M1 := λxyz.x` yields
+`(A) m2 x y y = x`, `(C) m2 x x y = m3 x y y`, `(B) m3 x x y = y`, which is
+**literally the order-2 Hagemann–Mitschke chain** (3-permutability) on
+`(m2, m3)`.  Therefore `T3 = λβ + (A)+(B)+(C)` is **INCONSISTENT** (and the
+"open" target `d3 x = x` of §§9–11 is provable), now machine-checked in
+`theories/SelectorTheoryDerivations.v` (`T3_inconsistent`) and soundly in
+`theories/HM_Mu_Results.v` (`hm2_inconsistent`).*
+
 ## 0. Summary
 
 The open problem is the consistency of the order-3 Hagemann–Mitschke chain
@@ -448,3 +457,25 @@ disputed position.  This is a sharper target than the diagonal bridges
 DB2/DB3 of `Inconsistency_N3_Nested.v`, because it lives inside a concrete
 proof-transformation invariant rather than in the free-floating equational
 theory.
+
+## 12. Resolution of `T3` (29 November 2026): `T3` is order 2, hence INCONSISTENT
+
+The open yes/no of §11 is settled **negatively** for `T3`:
+
+- Choosing `M1 := λxyz.x` in the order-3 chain produced `(A) m2 x y y = x`,
+  `(C) m2 x x y = m3 x y y`, `(B) m3 x x y = y` — which is literally
+  `EquationSet 2` (3-permutability) on `(m2, m3)`.
+- Applying the order-2 Diagonal Lemma (proved from `mu_def` alone via Bekić's
+  mutual fixpoint, without any `mutual_fixpoint` axiom) to
+  `f(y, z) := m3 x y z` yields `mu z. m3 x z z = d3 x`, which combines with
+  `star_m3` (`mu z. m3 x z z = x`) to prove `d3 x = x`, collapsing `T3`.
+- Machine-checked axiom-free in `theories/SelectorTheoryDerivations.v`
+  (`d3_eq`, `T3_inconsistent`) and over the sound internal `(S, K, Y, Y_ext)`
+  interface in `theories/HM_Mu_Results.v` (`hm2_inconsistent`,
+  `selector_T3_d3_equals_x`).
+
+The Stage R confluence and consistency theorem for `T2 = λβ + (B)+(C)`
+(`theories/StageR_Par.v`) remains valid, but represents two thirds of the
+*order-2* chain.  For a genuinely 4-permutable single-selector reduction
+(self-dual `(1)+(2)+(E)`), its Jacopini–Kuper proof-substitutability
+counterexample, and new order-3 results, see `notes/REVIEW_2026-11-29.md`.

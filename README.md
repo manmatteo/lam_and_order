@@ -5,6 +5,52 @@ incompleteness of the lambda calculus.  The problem of order incompleteness
 amounts to studying whether some sets of equations (Mal'cev condition) are
 consistent with the theory of the lambda calculus.
 
+## Status (November 2026 update)
+
+A follow-up audit and formalization (see `notes/REVIEW_2026-11-29.md` and
+`theories/HM_Mu_Results.v`, all axiom-free in Rocq 9.1.1) established:
+
+1. **The June 2026 `ChainFromSelectors` / `T3` program is closed (inconsistent).**
+   Setting `M1 := λxyz.x` in the order-3 chain produced `(A) m2 x y y = x`,
+   `(C) m2 x x y = m3 x y y`, `(B) m3 x x y = y`, which is **literally the
+   order-2 chain** (3-permutability) on `(m2, m3)`.  Both
+   `theories/SelectorTheoryDerivations.v` (`d3_eq`, `T3_inconsistent`) and
+   `theories/HM_Mu_Results.v` (`hm2_inconsistent`, `selector_T3_d3_equals_x`)
+   prove `d3 x = x` and total collapse of `T3`.  Stage R (`T2 = λβ + (B)+(C)`)
+   remains a verified confluence/consistency theorem for two thirds of the
+   *order-2* chain, but `T2 + (A)` is inconsistent.
+
+2. **Sound, axiom-free repair of `Common.v` (`theories/HM_Mu_Results.v`).**
+   Replaces the inconsistent `Common.v` axioms (`AxiomAudit.v`) with a strictly
+   consistent internal `(S, K, Y, Y_ext)` $\lambda\beta$-theory interface
+   (modeled by every $\lambda\beta$-theory via `Y f := Y_Curry(\x. f x)` and
+   the $\xi$-rule) and derives Bekić mutual fixpoints from `S, K, Y_law` alone.
+   Re-proves `hm1_inconsistent` and `hm2_inconsistent` soundly (`Print
+   Assumptions`: closed under the global context).
+
+3. **Universal Conway / Diagonal No-Go (`diagonal_kills_all_hm`).**
+   For *every* $n \ge 1$, an order-$n$ HM chain + the Diagonal Identity
+   `μx. f x x = μy. μz. f y z` forces triviality, extending `HMUnorderable.v`
+   from ordered models to all Conway / Bekić / Böhm-tree-extensional models
+   (even order-free).
+
+4. **Genuine 4-permutability with one selector, new order-3 laws, and sharper no-gos.**
+   - Self-dual order-3 reduction (`self_dual_is_order3_chain`):
+     `M1 x y y = x`, `M1 x x y = M2 x y y`, `M2 x y z = M2 z y x` (strictly
+     4-permutable, single selector).  Its base `T0 = λβ + (2)+(E)` is
+     semisensible, Church–Rosser modulo `(E)`, and passes operational
+     definiteness — yet Jacopini–Kuper proof-substitutability still fails via
+     an explicit counterexample (`F1 = λp. p A A`, `F2 = λp. M2 A (p I K) A`),
+     closing standard J–K for *every* $n \ge 3$.
+   - Machine-checked order-3 laws: `hm3_M1_xzx`, `hm3_M3_xzx`, higher-power
+     collapse `hm3_h_power_collapse` (`μz. h_x^k(z) = x` for all $k \ge 2$,
+     where `h_x(z) := M3 x z z`), and residual rolling rules
+     (`hm3_residual_rolling_1`, `hm3_residual_rolling_2`).
+   - Four structural obstructions on pure $\mathsf{HM}_3^\mu$: no finite models
+     (Hobby–McKenzie TCT), no Conway models, no $f$-polymorphic mutual-fixpoint
+     proof of the Diagonal Identity, and continuous piecewise-linear jump
+     obstructions on $[0, 1]$ and $[0, \infty)$.
+
 ## Status (June 2026 review)
 
 A full review of the repository (see `notes/REVIEW_2026-06-12.md`) established:

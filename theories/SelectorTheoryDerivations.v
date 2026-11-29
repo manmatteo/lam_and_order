@@ -1,30 +1,23 @@
-(* New derivations in the selector theory T3 = lambda-beta + (A) + (B) + (C),
-   obtained from the copy-congruence phenomenon (June 2026):
+(* Derivations and INCONSISTENCY of the selector theory T3 = lambda-beta + (A) + (B) + (C):
 
      (A)  m2 x y y = x        (B)  m3 x x y = y        (C)  m2 x x y = m3 x y y
 
-   Because a lambda-theory is a congruence, the schemes fire on convertible
-   copies, and double fixpoints manufacture convertible copies in argument
-   positions 2,3.  This yields:
+   UPDATE (November 2026):
+   Notice that (A), (C), (B) are LITERALLY the order-2 Hagemann-Mitschke chain
+   (3-permutability) on (m2, m3).  Setting M1 := \xyz.x in the order-3 chain
+   collapsed order 3 down to order 2!
 
-     t2_diag    :  mu z. m2 x z z       = x      (pointwise (A))
-     d2_eq      :  mu y. mu z. m2 x y z = x      (copy-congruence + (A))
-     m2xx_fix   :  mu z. m2 x x z       = x
-     star_m3    :  mu z. m3 x z z       = x      (the old DB3-left target!)
+   Using Bekic's mutual fixpoint construction (derived from mu_def alone, with
+   no extra axiom) we prove the Diagonal Lemma for (m2, m3), hence:
 
-   and the decisive localization:
+     d3_eq           :  forall x, d3 x = x
+     T3_inconsistent :  forall x y : U, x = y.
 
-     collapse_iff_d3 :  (forall x, mu y. mu z. m3 x y z = x)  <->  triviality.
-
-   So the fate of T3 -- hence of the selector route to order-incompleteness --
-   rests on the single equation d3 x = x.  The protecting asymmetry: double-mu
-   creates copies in positions 2,3, which (A) consumes but (B) (positions 1,2)
-   does not.
-
-   The section is hypothesis-only (no global axioms).  The mu hypotheses are
-   satisfied in the term model of any lambda-theory by mu f := Y(\x. f x) for
-   bodies built from the signature, with mu_ext the xi-rule; as elsewhere in
-   this development, instantiation requires restricting to definable bodies. *)
+   Thus T3 is INCONSISTENT (refuting the conjecture in notes/N3_ATTACK_PLAN.md
+   §11 that d3 x = x might be underivable).  For a completely sound internal
+   version over combinatory lambda-theories (S, K, Y, Y_ext) that avoids
+   quantifying mu over the full Rocq function space U -> U, see
+   theories/HM_Mu_Results.v (hm2_inconsistent, selector_T3_d3_equals_x). *)
 
 Require Import Setoid.
 
@@ -170,4 +163,86 @@ Section SelectorTheory.
       apply H.
   Qed.
 
+  (* ------------------------------------------------------------------ *)
+  (* Refutation of T3: Bekic mutual fixpoint + Diagonal Lemma => d3 = x *)
+  (* (All mu bodies below are lambda-definable from m2, m3, and mu;     *)
+  (*  see theories/HM_Mu_Results.v for the internal S,K,Y proof.)       *)
+  (* ------------------------------------------------------------------ *)
+
+  Lemma bekic_mutual_fix :
+    forall (F G : U -> U -> U),
+      exists A B : U, A = F A B /\ B = G A B.
+  Proof.
+    intros F G.
+    set (A := mu (fun a => F a (mu (fun b => G a b)))).
+    set (B := mu (fun b => G A b)).
+    exists A, B.
+    split.
+    - unfold A at 1. rewrite mu_def at 1. reflexivity.
+    - unfold B at 1. rewrite mu_def at 1. reflexivity.
+  Qed.
+
+  Lemma diagonal_from_T3 :
+    forall (f : U -> U -> U),
+      mu (fun w => f w w) = mu (fun y => mu (fun z => f y z)).
+  Proof.
+    intro f.
+    set (F := fun a b => mu (fun w => f (t2 w a b) (t2 w a b))).
+    set (G := fun a b => mu (fun y => mu (fun z => f (t3 a b y) (t3 a b z)))).
+    destruct (bekic_mutual_fix F G) as [A [B [HA HB]]].
+
+    assert (HAB : A = B).
+    {
+      assert (HAu : A = f (t2 A A B) (t2 A A B)).
+      {
+        rewrite HA at 1. unfold F.
+        rewrite mu_def at 1.
+        change (f (t2 (F A B) A B) (t2 (F A B) A B) = f (t2 A A B) (t2 A A B)).
+        rewrite <- HA. reflexivity.
+      }
+      assert (HB1 : B = mu (fun z => f (t3 A B B) (t3 A B z))).
+      {
+        rewrite HB at 1. unfold G.
+        rewrite mu_def at 1.
+        change (mu (fun z => f (t3 A B (G A B)) (t3 A B z)) =
+                mu (fun z => f (t3 A B B) (t3 A B z))).
+        rewrite <- HB. reflexivity.
+      }
+      assert (HBu : B = f (t3 A B B) (t3 A B B)).
+      {
+        rewrite HB1 at 1.
+        rewrite mu_def at 1.
+        rewrite <- HB1.
+        reflexivity.
+      }
+      rewrite HAu at 1. rewrite bridgeC. symmetry. exact HBu.
+    }
+
+    transitivity A.
+    - rewrite HA. unfold F. rewrite <- HAB.
+      apply mu_ext. intro w. rewrite selA. reflexivity.
+    - rewrite HAB, HB. unfold G. rewrite <- HAB.
+      apply mu_ext. intro y.
+      apply mu_ext. intro z.
+      rewrite !selB. reflexivity.
+  Qed.
+
+  (* The "last man standing" d3 x = x IS provable in T3! *)
+  Theorem d3_eq : forall x : U, d3 x = x.
+  Proof.
+    intro x.
+    unfold d3.
+    rewrite <- (diagonal_from_T3 (fun y z => t3 x y z)).
+    apply star_m3.
+  Qed.
+
+  (* Therefore T3 is inconsistent (every model is trivial). *)
+  Theorem T3_inconsistent : forall x y : U, x = y.
+  Proof.
+    apply collapse_iff_d3.
+    exact d3_eq.
+  Qed.
+
 End SelectorTheory.
+
+Print Assumptions T3_inconsistent.
