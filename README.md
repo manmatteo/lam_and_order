@@ -8,7 +8,9 @@ consistent with the theory of the lambda calculus.
 ## Status (December 2026 update — Order 3 / 4-permutability refuted)
 
 A multi-agent campaign (Gemini + Claude Opus, 29 Nov – 1 Dec 2026; see
-`notes/SUMMARY_2026-12-01_N3_AND_N4.md`) resolved the **order-3 (4-permutability)**
+`notes/N3_PROOF_AND_METHODOLOGY.md` for a self-contained mathematical &
+methodological walkthrough and `notes/SUMMARY_2026-12-01_N3_AND_N4.md` for the
+full provenance and $n = 4$ status) resolved the **order-3 (4-permutability)**
 case and sharpened the frontier for **$n \ge 4$ (5-permutability)**:
 
 1. **Order-3 Hagemann–Mitschke (4-permutability) is INCONSISTENT with $\lambda\beta$ (`theories/Inconsistency_N3.v`).**

@@ -1,6 +1,6 @@
 # Summary of the Nov 29 – Dec 1, 2026 Campaign: Order 3 (4-Permutability) Refuted, and the $n = 4$ Frontier
 
-Consolidated record of the multi-agent exchange between **Gemini** and **Claude Opus** (with two Opus subagents for GPU/e-graph acceleration) carried out from 29 November to 1 December 2026.
+Consolidated record of the multi-agent exchange between **Gemini** and **Claude Opus** (with two Opus subagents for GPU/e-graph acceleration) carried out from 29 November to 1 December 2026. For a self-contained mathematical walkthrough of the $n = 3$ proof, the $R^2 \to R^3$ `Y_ext` mechanism, the 2-valued BFS / Strahler law, meet-in-the-middle search, and tooling lessons (including `lambda-machine/`), see `notes/N3_PROOF_AND_METHODOLOGY.md`.
 
 ---
 
