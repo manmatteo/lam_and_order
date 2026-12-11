@@ -5,6 +5,38 @@ incompleteness of the lambda calculus.  The problem of order incompleteness
 amounts to studying whether some sets of equations (Mal'cev condition) are
 consistent with the theory of the lambda calculus.
 
+## Status (December 2026 update — Order 3 / 4-permutability refuted)
+
+A multi-agent campaign (Gemini + Claude Opus, 29 Nov – 1 Dec 2026; see
+`notes/SUMMARY_2026-12-01_N3_AND_N4.md`) resolved the **order-3 (4-permutability)**
+case and sharpened the frontier for **$n \ge 4$ (5-permutability)**:
+
+1. **Order-3 Hagemann–Mitschke (4-permutability) is INCONSISTENT with $\lambda\beta$ (`theories/Inconsistency_N3.v`).**
+   - Discovered and formalized by Gemini (building on Opus's pure-unfolding
+     strictness barrier and depth-2 Bekić search setup), and independently
+     verified by Opus by hand, in Rocq 9.1.1 (`Print Assumptions hm3_inconsistent`:
+     `Closed under the global context`), and via an independent e-graph check.
+   - Proves Residual-Free Diagonal (`hm3_rfd`: $\mu w.\,f\,w\,w = \mu w.\,f\,(\mu u.\,f\,u\,u)\,w$)
+     for generic $f$ via a 4-component, depth-2 hybrid (`unfold`–`Y_ext`–`unfold`)
+     Bekić system over the sound $(S, K, Y, Y_{\text{ext}})$ $\lambda\beta$-theory
+     interface, and derives total collapse (`hm3_inconsistent`).
+   - Extends Plotkin–Simpson (2-permutability) and Plotkin–Selinger (3-permutability,
+     Selinger TCS 2003) to **4-permutability**; the open frontier for
+     order-incompleteness now starts at **$n = 4$ (5-permutability)**.
+2. **Structural bounds & $n = 4$ status (`notes/SUMMARY_2026-12-01_N3_AND_N4.md`, `scripts/mu_search/`).**
+   - Free stage-wise construction (`pfp.py`, Opus) shows non-uniform fixpoint
+     existence is compatible with $\mathsf{HM}_n$ for every $n \ge 1$ (refutations
+     must use the uniformity of $\mu$).
+   - Exact Strahler $+2$ lower bound for generic-$f$ hybrid Bekić trees
+     (Gemini & Opus, `rcount_strahler.py`): order $n$ requires at least
+     $k \ge 2^{n-1}$ components and $m \ge 2^{n-2}-1$ `mu_ext` links ($k=4$
+     tight for $n=3$; balanced $k=8$ minimal for $n=4$). Parameter / instantiated-$f$
+     systems obey Strahler $+1$ (`rcount_param2.py`).
+   - Searches for $n = 4$ on the balanced $k = 8$ tree remain inconclusive: the
+     topology survives model-level CSP / 3-point CEGAR / product-algebra tests,
+     while depth-2, rigid top-level-$w$, and sequential lemma-chaining searches
+     find no witness.
+
 ## Status (November 2026 update)
 
 A follow-up audit and formalization (see `notes/REVIEW_2026-11-29.md` and
@@ -98,9 +130,11 @@ A full review of the repository (see `notes/REVIEW_2026-06-12.md`) established:
    obstruction.
 
 6. **Numbering warning.**  In this repository "order n" = n operators
-   (M₁…Mₙ).  Plotkin–Simpson proved inconsistency for 1 operator and
-   Plotkin–Selinger for 2 operators (Selinger, TCS 2003); the case of 3
-   operators (= 4-permutability) is open.  Several documents in the repo
+   (M₁…Mₙ).  Plotkin–Simpson proved inconsistency for 1 operator,
+   Plotkin–Selinger for 2 operators (Selinger, TCS 2003), and
+   `theories/Inconsistency_N3.v` (November 2026) now proves inconsistency for
+   3 operators (= 4-permutability); the case of 4 operators (= 5-permutability)
+   and higher remains open.  Several earlier documents in the repo
    mix this convention with permutability numbering; the paper draft's
    claims should be read with that in mind, and its §6 claim that CL
    inconsistency proofs "do not transfer" to λ is wrong in that direction
@@ -134,11 +168,12 @@ results obtained.
 
 ### theories
 
-A formalization of the incoherence of 2-permutability (Mal'cev set of order 1)
-and 3-permutability (Mal'cev set of order 2) in the Rocq proof assistant. Human
-made with AI assistance.
-In addition, various incomplete, AI-generated attempts at proving inconsistency
-of 4-permutability and 5-permutability are present.
+Formalizations in the Rocq proof assistant of the incoherence of
+2-permutability (order 1), 3-permutability (order 2), and now
+4-permutability (order 3, `theories/Inconsistency_N3.v`, axiom-free), together
+with the Polin+SK inconsistency proof, unorderability, and Stage R confluence.
+Earlier incomplete AI-generated attempts (e.g. `Inconsistency_N3_Nested.v`)
+remain for historical reference.
 
 ### lean
 

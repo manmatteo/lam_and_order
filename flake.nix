@@ -60,6 +60,13 @@
           pkgs.texliveFull
 	        leo3
         ];
+        shellHook = ''
+          if command -v rocq >/dev/null 2>&1; then
+            rocq_root="$(dirname "$(dirname "$(command -v rocq)")")"
+            export ROCQLIB="$rocq_root/lib/coq"
+            export ROCQRUNTIMELIB="$rocq_root/lib/rocq-runtime"
+          fi
+        '';
       };
   });
 }
