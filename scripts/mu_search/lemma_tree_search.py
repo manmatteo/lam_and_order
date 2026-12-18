@@ -76,9 +76,18 @@ def get_catalog(name, n):
         r1 = (3, A, A, (3, A, A, z))
         r1s = (n - 2, (n - 2, z, A, A), A, A) if n >= 3 else (2, (2, z, A, A), A, A)
         return [(A, r1), (r1, A), (A, r1s), (r1s, A)]
+    if name == 'phi3':
+        # Valid in HM_4 (T_5) by HM4_Ladder.hm4_phi3_in_D and its mirror dual
+        p3 = (3, A, A, z)
+        p3s = (2, z, A, A)
+        return [(A, p3), (p3, A), (A, p3s), (p3s, A)]
+    if name == 'all_t5':
+        r0 = (2, A, A, z); r0s = (3, z, A, A)
+        p3 = (3, A, A, z); p3s = (2, z, A, A)
+        return [(A, r0), (r0, A), (A, r0s), (r0s, A), (A, p3), (p3, A), (A, p3s), (p3s, A)]
     if name == 'rank0':
         return generate_rank0_catalog(n)
-    raise ValueError(f"Unknown catalog: {name} (choose from rfd, L0, L1, rank0)")
+    raise ValueError(f"Unknown catalog: {name} (choose from rfd, L0, L1, phi3, all_t5, rank0)")
 
 
 def build_contexts(ts, n, uatoms):

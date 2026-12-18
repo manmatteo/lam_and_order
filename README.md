@@ -40,12 +40,13 @@ case and sharpened the frontier for **$n \ge 4$ (5-permutability)**:
      find no witness.
    - **Order-4 / 5-permutability ($T_5$) ladder progress (`theories/HM4_Ladder.v`, axiom-free in Rocq 9.1.1):**
      Mechanizes Nino Salibra's diagonal monoid $\mathbb{D}$, Twisted Diagonal Theorem,
-     unital ladder, and Theorem 5: lifting `Inconsistency_N3.v` into $T_5$ gives
-     $\varphi_3^2 \in \mathbb{D}$, which is *unital* via $r(u,v) = M_4(a, \varphi_3(u), M_4(a, u, v))$,
-     climbing the ladder to prove $\mu h = a$ for all $h \in \mathbb{D}$ — in particular
-     the middle link $P(2)$ ($\mu z.\,M_2\,a\,a\,z = \mu z.\,M_3\,a\,z\,z = a$) and
-     $\mu z.\,\varphi_3^2(z) = a$. Also proves `iter_phi_unital`: every iterate
-     $\varphi_{k-1}^m$ ($m \ge 1$) is unital in $T_{k+1}$.
+     unital ladder, and Theorem 5 ($\mu h = a$ for all $h \in \mathbb{D}$ in $T_5$),
+     together with a new 4-component compound-first-argument witness (`hm4_phi3_in_D`)
+     proving $\varphi_3 \in \mathbb{D}$ and closing the last remaining chain link **$P(3)$**
+     (`hm4_link_P3`, `hm4_a4_eq`: $\mu z.\,M_3\,a\,a\,z = \mu z.\,M_4\,a\,z\,z = a$).
+     Every link $P(1), P(2), P(3)$ of the $T_5$ chain is now mechanized, reducing
+     5-permutability inconsistency to the single final diagonal $\mu y.\mu z.\,M_4\,a\,y\,z = a$.
+     Also proves `iter_phi_unital`: every iterate $\varphi_{k-1}^m$ ($m \ge 1$) is unital in $T_{k+1}$.
 3. **Replicating $n = 1, 2, 3$ & general-$n$ toolkit (`scripts/mu_search/README.md`, `notes/campaign_2026-11-29/`).**
    - `python3 scripts/mu_search/mitm_bekic.py --replicate` synthesizes fresh
      hybrid Bekić refutations for $n = 1, 2, 3$ from scratch via C-accelerated

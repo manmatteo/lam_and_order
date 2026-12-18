@@ -351,9 +351,13 @@ Section HM4_Ladder_Sec.
   Lemma M3_idem : forall x, M3 @ x @ x @ x = x.
   Proof. intro x. rewrite <- H4_step2. apply M2_idem. Qed.
 
+  Lemma M4_idem : forall x, M4 @ x @ x @ x = x.
+  Proof. intro x. apply H4_last. Qed.
+
   Definition cM1 (a b c : cexpr) : cexpr := CApp (CApp (CApp (CConst M1) a) b) c.
   Definition cM2 (a b c : cexpr) : cexpr := CApp (CApp (CApp (CConst M2) a) b) c.
   Definition cM3 (a b c : cexpr) : cexpr := CApp (CApp (CApp (CConst M3) a) b) c.
+  Definition cM4 (a b c : cexpr) : cexpr := CApp (CApp (CApp (CConst M4) a) b) c.
 
   Definition phi1 (a : U) : U := M1 @ a @ a.
   Definition phi2 (a : U) : U := M2 @ a @ a.
@@ -709,8 +713,154 @@ Section HM4_Ladder_Sec.
     intro a. exact (hm4_mu_in_D_eq phi3_sq hm4_phi3_sq_in_D a).
   Qed.
 
+  (* ======================================================================== *)
+  (* Section 5: New 4-Component Compound-First-Arg Witness for phi3 \in D     *)
+  (* and Closure of the Final Chain Link P(3) in T_5 (5-Permutability)        *)
+  (*                                                                          *)
+  (*   A1 = \mu w. f(M1 w A1 A2,   M1 w A1 (M3 A2 A3 A3))                     *)
+  (*   A2 = \mu w. f(M2 A1 A2 A2,  M2 (M1 A1 A2 w) (M2 A2 w A3) (M3 w A3 A3)) *)
+  (*   A3 = \mu w. f(A1,           M2 (M2 A1 w w)  (M2 A1 w A3) (M3 w A3 A4)) *)
+  (*   A4 = \mu w. f(A1,           M3 (M2 A1 A3 A3) (M4 A3 A4 A4) (M4 A3 A4 w))*)
+  (*                                                                          *)
+  (* Proves phi3 \in D, and combined with hm4_mu_in_D_eq immediately closes   *)
+  (* P(3): \mu z. M3 a a z = \mu z. M4 a z z = a!                             *)
+  (* ======================================================================== *)
+
+  Theorem hm4_phi3_in_D : in_D phi3.
+  Proof.
+    intro f.
+    set (w  := CVar 0). set (a1 := CVar 1). set (a2 := CVar 2).
+    set (a3 := CVar 3). set (a4 := CVar 4).
+    set (P1_1 := cM1 w a1 a2).
+    set (P1_2 := cM1 w a1 (cM3 a2 a3 a3)).
+    set (P2_1 := cM2 a1 a2 a2).
+    set (P2_2 := cM2 (cM1 a1 a2 w) (cM2 a2 w a3) (cM3 w a3 a3)).
+    set (P3_1 := a1).
+    set (P3_2 := cM2 (cM2 a1 w w) (cM2 a1 w a3) (cM3 w a3 a4)).
+    set (P4_1 := a1).
+    set (P4_2 := cM3 (cM2 a1 a3 a3) (cM4 a3 a4 a4) (cM4 a3 a4 w)).
+    set (mkH := fun p1 p2 =>
+      compile4 1 2 3 4 (CApp (CConst Y) (cabs 0 (CApp (CApp (CConst f) p1) p2)))).
+    set (H1 := mkH P1_1 P1_2). set (H2 := mkH P2_1 P2_2).
+    set (H3 := mkH P3_1 P3_2). set (H4 := mkH P4_1 P4_2).
+    destruct (mutual_fixpoint_4 H1 H2 H3 H4) as [A1 [A2 [A3 [A4 [HA1 [HA2 [HA3 HA4]]]]]]].
+
+    set (mkB := fun p1 p2 x1 x2 x3 x4 =>
+      ceval (fun y =>
+        if eqb_nat 4 y then x4 else if eqb_nat 3 y then x3 else
+        if eqb_nat 2 y then x2 else if eqb_nat 1 y then x1 else env0 y)
+        (cabs 0 (CApp (CApp (CConst f) p1) p2))).
+    set (B1 := mkB P1_1 P1_2). set (B2 := mkB P2_1 P2_2).
+    set (B3 := mkB P3_1 P3_2). set (B4 := mkB P4_1 P4_2).
+
+    assert (HH1 : forall x1 x2 x3 x4, H1 @ x1 @ x2 @ x3 @ x4 = Y @ B1 x1 x2 x3 x4).
+    { intros. unfold H1, mkH, B1, mkB, compile4. rewrite !cabs_correct. reflexivity. }
+    assert (HH2 : forall x1 x2 x3 x4, H2 @ x1 @ x2 @ x3 @ x4 = Y @ B2 x1 x2 x3 x4).
+    { intros. unfold H2, mkH, B2, mkB, compile4. rewrite !cabs_correct. reflexivity. }
+    assert (HH3 : forall x1 x2 x3 x4, H3 @ x1 @ x2 @ x3 @ x4 = Y @ B3 x1 x2 x3 x4).
+    { intros. unfold H3, mkH, B3, mkB, compile4. rewrite !cabs_correct. reflexivity. }
+    assert (HH4 : forall x1 x2 x3 x4, H4 @ x1 @ x2 @ x3 @ x4 = Y @ B4 x1 x2 x3 x4).
+    { intros. unfold H4, mkH, B4, mkB, compile4. rewrite !cabs_correct. reflexivity. }
+
+    assert (HB1 : forall x1 x2 x3 x4 u,
+      B1 x1 x2 x3 x4 @ u = f @ (M1 @ u @ x1 @ x2) @ (M1 @ u @ x1 @ (M3 @ x2 @ x3 @ x3))).
+    { intros. unfold B1, mkB, P1_1, P1_2, cM1, cM3, w, a1, a2, a3. rewrite cabs_correct. simpl. reflexivity. }
+    assert (HB2 : forall x1 x2 x3 x4 u,
+      B2 x1 x2 x3 x4 @ u = f @ (M2 @ x1 @ x2 @ x2) @ (M2 @ (M1 @ x1 @ x2 @ u) @ (M2 @ x2 @ u @ x3) @ (M3 @ u @ x3 @ x3))).
+    { intros. unfold B2, mkB, P2_1, P2_2, cM1, cM2, cM3, w, a1, a2, a3. rewrite cabs_correct. simpl. reflexivity. }
+    assert (HB3 : forall x1 x2 x3 x4 u,
+      B3 x1 x2 x3 x4 @ u = f @ x1 @ (M2 @ (M2 @ x1 @ u @ u) @ (M2 @ x1 @ u @ x3) @ (M3 @ u @ x3 @ x4))).
+    { intros. unfold B3, mkB, P3_1, P3_2, cM2, cM3, w, a1, a3, a4. rewrite cabs_correct. simpl. reflexivity. }
+    assert (HB4 : forall x1 x2 x3 x4 u,
+      B4 x1 x2 x3 x4 @ u = f @ x1 @ (M3 @ (M2 @ x1 @ x3 @ x3) @ (M4 @ x3 @ x4 @ x4) @ (M4 @ x3 @ x4 @ u))).
+    { intros. unfold B4, mkB, P4_1, P4_2, cM2, cM3, cM4, w, a1, a3, a4. rewrite cabs_correct. simpl. reflexivity. }
+
+    assert (EA1 : A1 = Y @ B1 A1 A2 A3 A4) by (transitivity (H1 @ A1 @ A2 @ A3 @ A4); [exact HA1 | apply HH1]).
+    assert (EA2 : A2 = Y @ B2 A1 A2 A3 A4) by (transitivity (H2 @ A1 @ A2 @ A3 @ A4); [exact HA2 | apply HH2]).
+    assert (EA3 : A3 = Y @ B3 A1 A2 A3 A4) by (transitivity (H3 @ A1 @ A2 @ A3 @ A4); [exact HA3 | apply HH3]).
+    assert (EA4 : A4 = Y @ B4 A1 A2 A3 A4) by (transitivity (H4 @ A1 @ A2 @ A3 @ A4); [exact HA4 | apply HH4]).
+
+    (* Step 1: A1 = A2 by unfolding + H4_head + H4_step1 + H4_step2 *)
+    assert (HA12 : A1 = A2).
+    {
+      assert (U1 : A1 = B1 A1 A2 A3 A4 @ A1)
+        by (transitivity (Y @ B1 A1 A2 A3 A4); [exact EA1 | rewrite Y_law at 1; f_equal; symmetry; exact EA1]).
+      assert (U2 : A2 = B2 A1 A2 A3 A4 @ A2)
+        by (transitivity (Y @ B2 A1 A2 A3 A4); [exact EA2 | rewrite Y_law at 1; f_equal; symmetry; exact EA2]).
+      transitivity (B1 A1 A2 A3 A4 @ A1); [exact U1 |].
+      symmetry. transitivity (B2 A1 A2 A3 A4 @ A2); [exact U2 |].
+      rewrite HB1, HB2, H4_head, H4_step2, !H4_step1. reflexivity.
+    }
+
+    (* Step 2: A3 = A4 by unfolding + H4_step2 + H4_step3 *)
+    assert (HA34 : A3 = A4).
+    {
+      assert (U3 : A3 = B3 A1 A2 A3 A4 @ A3)
+        by (transitivity (Y @ B3 A1 A2 A3 A4); [exact EA3 | rewrite Y_law at 1; f_equal; symmetry; exact EA3]).
+      assert (U4 : A4 = B4 A1 A2 A3 A4 @ A4)
+        by (transitivity (Y @ B4 A1 A2 A3 A4); [exact EA4 | rewrite Y_law at 1; f_equal; symmetry; exact EA4]).
+      transitivity (B3 A1 A2 A3 A4 @ A3); [exact U3 |].
+      symmetry. transitivity (B4 A1 A2 A3 A4 @ A4); [exact U4 |].
+      rewrite HB3, HB4, H4_step3, H4_step2. reflexivity.
+    }
+
+    (* Step 3: A2 = A3 by Y_ext + H4_step1 (M1 A1 A1 u = M2 A1 u u!) *)
+    assert (HA23 : A2 = A3).
+    {
+      assert (EA2' : A2 = Y @ B2 A1 A1 A3 A3)
+        by (transitivity (Y @ B2 A1 A2 A3 A4); [exact EA2 | rewrite <- HA12, <- HA34; reflexivity]).
+      assert (EA3' : A3 = Y @ B3 A1 A1 A3 A3)
+        by (transitivity (Y @ B3 A1 A2 A3 A4); [exact EA3 | rewrite <- HA12, <- HA34; reflexivity]).
+      transitivity (Y @ B2 A1 A1 A3 A3); [exact EA2' |].
+      symmetry. transitivity (Y @ B3 A1 A1 A3 A3); [exact EA3' |].
+      symmetry. apply Y_ext. intro u. rewrite HB2, HB3, M2_idem, H4_step1. reflexivity.
+    }
+
+    assert (H13 : A1 = A3) by (rewrite HA12, HA23; reflexivity).
+    assert (H14 : A1 = A4) by (rewrite H13, HA34; reflexivity).
+    assert (EA1' : A1 = Y @ B1 A1 A1 A1 A1)
+      by (transitivity (Y @ B1 A1 A2 A3 A4); [exact EA1 | rewrite <- HA12, <- H13, <- H14; reflexivity]).
+    assert (EA4' : A4 = Y @ B4 A1 A1 A1 A1)
+      by (transitivity (Y @ B4 A1 A2 A3 A4); [exact EA4 | rewrite <- HA12, <- H13, <- H14; reflexivity]).
+
+    assert (Hleft : diag f = A1).
+    {
+      symmetry. transitivity (Y @ B1 A1 A1 A1 A1); [exact EA1' |].
+      symmetry. unfold diag. apply Y_ext. intro u.
+      unfold compile1. rewrite cabs_correct. simpl.
+      rewrite HB1, M3_idem, !H4_head. reflexivity.
+    }
+    assert (Hright : A4 = diag_res f A1 (phi3 A1)).
+    {
+      transitivity (Y @ B4 A1 A1 A1 A1); [exact EA4' |].
+      unfold diag_res, phi3. apply Y_ext. intro u.
+      unfold compile1. rewrite cabs_correct. simpl.
+      rewrite HB4, M2_idem, M4_idem, H4_last. reflexivity.
+    }
+    transitivity A1; [exact Hleft |].
+    transitivity A4; [exact H14 | rewrite Hleft; exact Hright].
+  Qed.
+
+  (* Link P(3) in T_5: \mu z. M3 a a z = a (equivalently \mu z. M4 a z z = a)! *)
+  Corollary hm4_link_P3 : forall a : U, Y @ (M3 @ a @ a) = a.
+  Proof.
+    intro a. exact (hm4_mu_in_D_eq phi3 hm4_phi3_in_D a).
+  Qed.
+
+  Corollary hm4_a4_eq : forall a : U,
+    Y @ compile1 0 (CApp (CApp (CApp (CConst M4) (CConst a)) (CVar 0)) (CVar 0)) = a.
+  Proof.
+    intro a.
+    transitivity (Y @ (M3 @ a @ a)); [| apply hm4_link_P3].
+    apply Y_ext. intro z. unfold compile1. rewrite cabs_correct. simpl.
+    symmetry. apply H4_step3.
+  Qed.
+
 End HM4_Ladder_Sec.
 
 Print Assumptions hm4_mu_in_D_eq.
 Print Assumptions hm4_link_P2.
+Print Assumptions hm4_phi3_in_D.
+Print Assumptions hm4_link_P3.
+Print Assumptions hm4_a4_eq.
 Print Assumptions iter_phi_unital.
