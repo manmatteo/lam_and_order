@@ -15,7 +15,65 @@ from functools import lru_cache
 from rcount import INF
 
 
+def chain_algebra(n, verify=True):
+    """
+    Salibra's closed-form chain algebra A_n on {0, ..., n} (size n + 1):
+    satisfies order-n HM ((n+1)-permutability) with reflexive compatible relation
+      R = {(p, q) : q <= p + 1}, s = n, t = 0
+    having a UNIQUE R-path 0 -> 1 -> ... -> n of length n from t to s,
+    witnessing non-n-permutability for every n >= 1.
+    """
+    size = n + 1
+    E = range(size)
+    M = {}
+    for i in range(1, n + 1):
+        tbl = [[[0] * size for _ in E] for _ in E]
+        for x in E:
+            for y in E:
+                d = 1 if x != y else 0
+                lo = min(x, n - i + d)
+                hi = max(x, i - d)
+                row = tbl[x][y]
+                for z in E:
+                    v = z if z < hi else hi
+                    row[z] = lo if lo > v else v
+        M[i] = tbl
+    R = [[q <= p + 1 for q in E] for p in E]
+    s, t = n, 0
+    if verify:
+        _verify_model(size, M, R, s, t, n)
+        # Verify non-n-permutability: s not reachable from t in n-1 R-steps
+        reach = rpow_sets(size, R, t, n, forward=True)
+        assert s not in reach[n - 1] and s in reach[n]
+    return size, M, R, s, t
+
+
+def _verify_model(size, M, R, s, t, n):
+    E = range(size)
+    for x in E:
+        assert R[x][x]
+        for y in E:
+            assert M[1][x][y][y] == x
+            for i in range(1, n):
+                assert M[i][x][x][y] == M[i + 1][x][y][y]
+            assert M[n][x][x][y] == y
+    for i in range(1, n + 1):
+        for x1, x2 in itertools.product(E, E):
+            if not R[x1][x2]:
+                continue
+            for y1, y2 in itertools.product(E, E):
+                if not R[y1][y2]:
+                    continue
+                for z1, z2 in itertools.product(E, E):
+                    if R[z1][z2]:
+                        assert R[M[i][x1][y1][z1]][M[i][x2][y2][z2]]
+    assert R[s][t]
+
+
 def load_model(path, n=4):
+    if path.startswith('chain:'):
+        cn = int(path.split(':', 1)[1])
+        return chain_algebra(cn)
     txt = open(path).read()
     size = 1 + max(int(m) for m in re.findall(r"fmb_\$i_(\d+)", txt)) - 1
     M = {i: [[[None] * size for _ in range(size)] for _ in range(size)] for i in range(1, n + 1)}
@@ -27,24 +85,7 @@ def load_model(path, n=4):
         R[int(x) - 1][int(y) - 1] = (neg == '')
     s = int(re.search(r"s = 'fmb_\$i_(\d+)'", txt).group(1)) - 1
     t = int(re.search(r"t = 'fmb_\$i_(\d+)'", txt).group(1)) - 1
-    E = range(size)
-    # independent verification
-    for x in E:
-        assert R[x][x]
-        for y in E:
-            assert M[1][x][y][y] == x
-            for i in range(1, n):
-                assert M[i][x][x][y] == M[i + 1][x][y][y]
-            assert M[n][x][x][y] == y
-    for i in range(1, n + 1):
-        for x1, x2 in itertools.product(E, E):
-            if not R[x1][x2]: continue
-            for y1, y2 in itertools.product(E, E):
-                if not R[y1][y2]: continue
-                for z1, z2 in itertools.product(E, E):
-                    if R[z1][z2]:
-                        assert R[M[i][x1][y1][z1]][M[i][x2][y2][z2]]
-    assert R[s][t]
+    _verify_model(size, M, R, s, t, n)
     return size, M, R, s, t
 
 

@@ -63,6 +63,6 @@ python3 scripts/mu_search/gen_rocq.py --n3 /tmp/HM3_Gen.v && rocq compile /tmp/H
 - **`rcount_param2.py`**, **`rcount_param_formula.py`** — Exact 2-valued BFS verifying the Strahler $+ 1$ bound for parameter (non-generic $f$) systems.
 
 ### 4. Finite Countermodels & Model-Level Obstruction Checkers
-- **`pinned_subalg.py`** — Loads Vampire finite non-$n$-permutable $\mathsf{HM}_n$ models and computes pinned values for any topology.
+- **`pinned_subalg.py`** — Loads Vampire finite non-$n$-permutable $\mathsf{HM}_n$ models or constructs Salibra's closed-form chain algebra $\mathbf{A}_n$ (`chain_algebra(n)` / `load_model('chain:N')`, unique $R$-path of length $n$ for arbitrary $n \ge 1$), and computes pinned values for any topology.
 - **`model_csp.py`**, **`cube_sat.py`**, **`cube_cegar.py`** — Necessary-condition testers on finite $\mathsf{HM}_n$ algebras (`model_csp.py` and `cube_cegar.py` use `numpy` when available).
 - **Vampire finite models & inputs:** `hm3_model_opus.txt` / `hm3_not3perm_opus.p` (4-element non-3-permutable $\mathsf{HM}_3$), `hm4_model_opus.txt` / `hm4_not4perm_opus.p` (5-element non-4-permutable $\mathsf{HM}_4$), `hm4_model_6a.txt` / `hm4_6a.p`, `hm4_model_6b.txt` / `hm4_6b.p` (6-element non-4-permutable $\mathsf{HM}_4$).
