@@ -38,6 +38,14 @@ case and sharpened the frontier for **$n \ge 4$ (5-permutability)**:
      topology survives model-level CSP / 3-point CEGAR / product-algebra tests,
      while depth-2, rigid top-level-$w$, and sequential lemma-chaining searches
      find no witness.
+3. **Replicating $n = 1, 2, 3$ & general-$n$ toolkit (`scripts/mu_search/README.md`, `notes/campaign_2026-11-29/`).**
+   - `python3 scripts/mu_search/mitm_bekic.py --replicate` synthesizes fresh
+     hybrid Bekić refutations for $n = 1, 2, 3$ from scratch via C-accelerated
+     exact inverse-image meet-in-the-middle (`hm_core.c`, `termstore.py`),
+     verifies them in `egraph_fast.py` (with $n+1$ negative controls), and
+     emits/compiles standalone axiom-free Rocq 9.1.1 proofs in ~0.5 s.
+   - `notes/campaign_2026-11-29/` preserves the verbatim chronological trace
+     of the Nov 29 – Dec 1 multi-agent campaign.
 
 ## Status (November 2026 update)
 

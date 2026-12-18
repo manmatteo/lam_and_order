@@ -81,9 +81,11 @@ Following the $n = 3$ breakthrough, Gemini and Opus mounted an intensive computa
 
 ## 4. Retained Artifacts in This Repository
 
-To keep the repository clean, the 15 raw chat transcripts and ~110 exploratory $n = 4$ scripts/caches/GPU environments were **not** committed. The permanent artifacts retained from this session are:
+To keep the repository focused on general-$n$ tools while preserving the provenance of the 4-permutability breakthrough, the 15 campaign conversation logs are archived in `notes/campaign_2026-11-29/`, and the reusable general-$n$ scripts are consolidated in `scripts/mu_search/` (see `scripts/mu_search/README.md` for replication commands):
 
 - `theories/Inconsistency_N3.v` — axiom-free Rocq 9.1.1 proof of `hm3_rfd` and `hm3_inconsistent`.
-- `scripts/mu_search/pfp.py` — verification of the free stage-wise fixpoint-existence algebra ($n = 1\text{–}4$).
-- `scripts/mu_search/rcount.py`, `rcount_paths.py`, `rcount_strahler.py`, `rcount_param2.py`, `rcount_param_formula.py` — exact 2-valued BFS verification of the Strahler $+2$ and Strahler $+1$ bounds.
-- `scripts/mu_search/gen_rocq.py` — generalized Rocq proof generator for arbitrary $k$-component hybrid Bekić refutations (calibrated on $n = 3$).
+- `notes/campaign_2026-11-29/` — chronological archive of the Nov 29 – Dec 1 multi-agent campaign trace.
+- `scripts/mu_search/hm_core.c`, `termstore.py`, `mitm_bekic.py`, `lemma_tree_search.py` — C-accelerated hash-consed $\mathsf{HM}_n$ normalizer, exact inverse-image meet-in-the-middle Bekić synthesizer (replicates $n = 1, 2, 3$ end-to-end in Rocq in ~0.5 s), and linear-memory balanced E-tree lemma search.
+- `scripts/mu_search/egraph_fast.py`, `egraph_fast_explain.py`, `egraph_fast_proofcheck.py`, `egraph_lemmas.py`, `check_bekic_rfd.py`, `gen_rocq.py`, `fof_partial.py` — fast $\mathsf{HM}_n^\mu$ e-graph, independent proof checker, generalized Rocq proof generator, and Vampire FOF partial-model harness.
+- `scripts/mu_search/pfp.py`, `rcount.py`, `rcount_paths.py`, `rcount_strahler.py`, `rcount_param2.py`, `rcount_param_formula.py` — free fixpoint-existence algebra and exact 2-valued BFS verification of the Strahler $+2$ and Strahler $+1$ bounds.
+- `scripts/mu_search/pinned_subalg.py`, `model_csp.py`, `cube_sat.py`, `cube_cegar.py`, `hm3_*`, `hm4_*` — Vampire finite non-3/4-permutable $\mathsf{HM}_n$ countermodels and model-level obstruction checkers.

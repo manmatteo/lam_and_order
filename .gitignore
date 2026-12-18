@@ -13,3 +13,16 @@
 *.dvi
 *.fdb_latexmk
 *.fls
+.DS_Store
+__pycache__/
+*.bak
+.claude/
+.lia.cache
+.CoqMakefile.d
+.Makefile.rocq.d
+CoqMakefile
+CoqMakefile.conf
+Makefile.rocq
+Makefile.rocq.conf
+*.so
+*.dylib
