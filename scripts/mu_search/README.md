@@ -11,9 +11,16 @@ standard **Python 3** (plus `cc`/`clang`, `rocq`, and `vampire` from `flake.nix`
 
 ---
 
-## Quick Replication ($n = 1, 2, 3$)
+## Quick Replication (All $n$ & Fresh Synthesis for $n = 1, 2, 3$)
 
 ```bash
+# 0. Inductive doubling constructor for ALL n >= 1 (verifies n = 2..10 in free HM_n
+#    with HM_{n+1} negative controls in ~0.25s; counterpart of theories/Inconsistency_AllN.v):
+python3 scripts/mu_search/inductive_bekic.py --check 2 3 4 5 6 7 8 9 10
+
+# Emit and compile a standalone Rocq 9.1.1 proof for any n (e.g. n = 4 / 5-permutability):
+python3 scripts/mu_search/inductive_bekic.py --n 4 --rocq /tmp/HM4_Ind.v
+
 # 1. End-to-end synthesis + e-graph verification (with n+1 negative control)
 #    + standalone Rocq 9.1.1 proof generation & compilation for n = 1, 2, 3 (~0.5s total):
 python3 scripts/mu_search/mitm_bekic.py --replicate
@@ -43,7 +50,8 @@ python3 scripts/mu_search/gen_rocq.py --n3 /tmp/HM3_Gen.v && rocq compile /tmp/H
 
 ## Inventory by Pillar
 
-### 1. Fast Normalizer & Meet-in-the-Middle Hybrid Bekić Synthesis
+### 1. Inductive All-$n$ Constructor, Fast Normalizer & Meet-in-the-Middle Synthesis
+- **`inductive_bekic.py`** — Explicit inductive doubling constructor generating the $2^{n-1}$-component balanced hybrid Bekić witness for *any* order $n \ge 1$, verifying all $2^{n-1}-1$ links and endpoints in free $\mathsf{HM}_n$ (with $\mathsf{HM}_{n+1}$ negative control) via DAG sharing (`n = 2..10` in ~0.25 s), and emitting/compiling standalone Rocq proofs via `gen_rocq.py`. Finite-term counterpart of `theories/Inconsistency_AllN.v`.
 - **`hm_core.c` + `termstore.py`** — Hash-consed $\mathsf{HM}_n$ normal-form store (`uint32_t` ID = canonical normal form under the confluent terminating TRS $M_1 > \dots > M_n$), with C11 exact 5-case inverse-image layer propagation. Auto-compiles `_hm_core.{dylib,so}` on first import and falls back to pure Python if no C compiler is available.
 - **`mitm_bekic.py`** — General-$n$ meet-in-the-middle synthesizer & end-to-end replicator (`--replicate`, `--mirror`, `--full`, arbitrary $(n, k, \text{topology})$). Uses exact inverse-image propagation to synthesize $n = 1, 2, 3$ witnesses in milliseconds, checks them in `egraph_fast`, and emits/compiles axiom-free Rocq proofs via `gen_rocq.py`.
 - **`lemma_tree_search.py`** — Linear-memory ($O(\text{rows})$) balanced E-tree lemma search (`B`, `C`, `D` shapes) and exact 1-step residual-lemma catalog generator (`--catalog-gen N`), built on `termstore.py`.

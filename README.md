@@ -5,56 +5,22 @@ incompleteness of the lambda calculus.  The problem of order incompleteness
 amounts to studying whether some sets of equations (Mal'cev condition) are
 consistent with the theory of the lambda calculus.
 
-## Status (December 2026 update — Order 3 / 4-permutability refuted)
+## Status (December 2026 — ALL $n$-permutability varieties refuted in Rocq 9.1.1)
 
-A multi-agent campaign (Gemini + Claude Opus, 29 Nov – 1 Dec 2026; see
-`notes/N3_PROOF_AND_METHODOLOGY.md` for a self-contained mathematical &
-methodological walkthrough and `notes/SUMMARY_2026-12-01_N3_AND_N4.md` for the
-full provenance and $n = 4$ status) resolved the **order-3 (4-permutability)**
-case and sharpened the frontier for **$n \ge 4$ (5-permutability)**:
+**Main result (`theories/Inconsistency_AllN.v`, axiom-free in Rocq 9.1.1; mathematical walkthrough in `notes/ALL_N_INCONSISTENCY_PROOF.md`):**
+**Every order-$n$ Hagemann–Mitschke chain ($(n+1)$-permutability, for ALL $n \ge 1$) is INCONSISTENT with every non-trivial untyped $\lambda\beta$-theory** (and every model of $S, K, Y, Y_{\text{ext}}$):
 
-1. **Order-3 Hagemann–Mitschke (4-permutability) is INCONSISTENT with $\lambda\beta$ (`theories/Inconsistency_N3.v`).**
-   - Discovered and formalized by Gemini (building on Opus's pure-unfolding
-     strictness barrier and depth-2 Bekić search setup), and independently
-     verified by Opus by hand, in Rocq 9.1.1 (`Print Assumptions hm3_inconsistent`:
-     `Closed under the global context`), and via an independent e-graph check.
-   - Proves Residual-Free Diagonal (`hm3_rfd`: $\mu w.\,f\,w\,w = \mu w.\,f\,(\mu u.\,f\,u\,u)\,w$)
-     for generic $f$ via a 4-component, depth-2 hybrid (`unfold`–`Y_ext`–`unfold`)
-     Bekić system over the sound $(S, K, Y, Y_{\text{ext}})$ $\lambda\beta$-theory
-     interface, and derives total collapse (`hm3_inconsistent`).
-   - Extends Plotkin–Simpson (2-permutability) and Plotkin–Selinger (3-permutability,
-     Selinger TCS 2003) to **4-permutability**; the open frontier for
-     order-incompleteness now starts at **$n = 4$ (5-permutability)**.
-2. **Structural bounds & $n = 4$ status (`notes/SUMMARY_2026-12-01_N3_AND_N4.md`, `scripts/mu_search/`).**
-   - Free stage-wise construction (`pfp.py`, Opus) shows non-uniform fixpoint
-     existence is compatible with $\mathsf{HM}_n$ for every $n \ge 1$ (refutations
-     must use the uniformity of $\mu$).
-   - Exact Strahler $+2$ lower bound for generic-$f$ hybrid Bekić trees
-     (Gemini & Opus, `rcount_strahler.py`): order $n$ requires at least
-     $k \ge 2^{n-1}$ components and $m \ge 2^{n-2}-1$ `mu_ext` links ($k=4$
-     tight for $n=3$; balanced $k=8$ minimal for $n=4$). Parameter / instantiated-$f$
-     systems obey Strahler $+1$ (`rcount_param2.py`).
-   - Searches for $n = 4$ on the balanced $k = 8$ tree remain inconclusive: the
-     topology survives model-level CSP / 3-point CEGAR / product-algebra tests,
-     while depth-2, rigid top-level-$w$, and sequential lemma-chaining searches
-     find no witness.
-   - **Order-4 / 5-permutability ($T_5$) ladder progress (`theories/HM4_Ladder.v`, axiom-free in Rocq 9.1.1):**
-     Mechanizes Nino Salibra's diagonal monoid $\mathbb{D}$, Twisted Diagonal Theorem,
-     unital ladder, and Theorem 5 ($\mu h = a$ for all $h \in \mathbb{D}$ in $T_5$),
-     together with a new 4-component compound-first-argument witness (`hm4_phi3_in_D`)
-     proving $\varphi_3 \in \mathbb{D}$ and closing the last remaining chain link **$P(3)$**
-     (`hm4_link_P3`, `hm4_a4_eq`: $\mu z.\,M_3\,a\,a\,z = \mu z.\,M_4\,a\,z\,z = a$).
-     Every link $P(1), P(2), P(3)$ of the $T_5$ chain is now mechanized, reducing
-     5-permutability inconsistency to the single final diagonal $\mu y.\mu z.\,M_4\,a\,y\,z = a$.
-     Also proves `iter_phi_unital`: every iterate $\varphi_{k-1}^m$ ($m \ge 1$) is unital in $T_{k+1}$.
-3. **Replicating $n = 1, 2, 3$ & general-$n$ toolkit (`scripts/mu_search/README.md`, `notes/campaign_2026-11-29/`).**
-   - `python3 scripts/mu_search/mitm_bekic.py --replicate` synthesizes fresh
-     hybrid Bekić refutations for $n = 1, 2, 3$ from scratch via C-accelerated
-     exact inverse-image meet-in-the-middle (`hm_core.c`, `termstore.py`),
-     verifies them in `egraph_fast.py` (with $n+1$ negative controls), and
-     emits/compiles standalone axiom-free Rocq 9.1.1 proofs in ~0.5 s.
-   - `notes/campaign_2026-11-29/` preserves the verbatim chronological trace
-     of the Nov 29 – Dec 1 multi-agent campaign.
+- **`theories/Inconsistency_AllN.v`** — Formally proves `hm_all_n_rfd` ($\forall n \ge 2,\; \mathsf{HM}_n \implies \forall f,\; \mu w.\,f\,w\,w = \mu w.\,f\,(\mu u.\,f\,u\,u)\,w$) and `hm_all_n_inconsistent` ($\forall n \ge 1,\; \mathsf{HM}_n \implies \forall x\, y,\, x = y$).
+  - Uses an explicit inductive binary-tree doubling construction of $2^{n-1}$-component balanced hybrid Bekić mutual fixpoints encoded via Church pairs (`Pair`, `Fst`, `Snd`) and a single `Y`, matching the Strahler $+2$ lower bound $k = 2^{n-1}$ tightly for every $n \ge 1$.
+  - Given the interior-only $k$-component system $W^{(n-1)}$ with $m = 2^{n-2}$ (using neither $M_1(x,y,y)=x$ nor $M_{n-1}(x,x,y)=y$ on interior links), the doubling step $n-1 \to n$ substitutes $\tau(x) = \sigma^m(x)$ ($\sigma(x)=M_2(x,d,d)$) into the left half with head bridge $H_m(w,a_1,d)$ and wraps the $+1$-shifted right half in $m$ layers of $M_n(\tau(a_1), \varphi_{n-1}^{r-1}(\tau(a_1), Y_j), T^{(r-1)}_j)$, proving $W^{(n)}$ with $2k$ components and $2m$ layers.
+  - `Print Assumptions hm_all_n_rfd` and `Print Assumptions hm_all_n_inconsistent` both report `Closed under the global context` (0 axioms, 0 warnings).
+- **`theories/Inconsistency_N4.v`** — Standalone 8-component balanced `((UEU)E(UEU))` refutation of **order 4 / 5-permutability ($T_5$)** built by applying the doubling step directly to `hm4_phi3_in_D` (`HM4_Ladder.v`) and its mirror (`Print Assumptions hm4_inconsistent`: `Closed under the global context`).
+- **`theories/HM4_Ladder.v`** — Axiom-free mechanization of Nino Salibra's diagonal monoid $\mathbb{D}$, Twisted Diagonal Theorem, unital ladder, and Theorem 5 for $T_5$, plus our 4-component compound-first-argument witness `hm4_phi3_in_D` ($\varphi_3 \in \mathbb{D}$) closing $P(3)$ (`hm4_link_P3`, `hm4_a4_eq`) and general-$n$ `iter_phi_unital`.
+- **`theories/Inconsistency_N3.v`** — Standalone 4-component depth-2 refutation of **order 3 / 4-permutability ($T_4$)** (`Print Assumptions hm3_inconsistent`: `Closed under the global context`).
+- **Executable general-$n$ tools (`scripts/mu_search/README.md`):**
+  - `python3 scripts/mu_search/inductive_bekic.py --check 2 3 4 5 6 7 8 9 10` constructs and verifies the exact $2^{n-1}$-component DAG witnesses in free $\mathsf{HM}_n$ (with $\mathsf{HM}_{n+1}$ negative controls) up to $n = 10$ ($k = 512$, 11-permutability) in ~0.25 s, and `--n N --rocq OUT.v` emits and compiles standalone Rocq proofs.
+  - `python3 scripts/mu_search/mitm_bekic.py --replicate` synthesizes fresh hybrid Bekić refutations for $n = 1, 2, 3$ from scratch via C-accelerated exact inverse-image meet-in-the-middle (`hm_core.c`, `termstore.py`) in ~0.5 s.
+  - `notes/campaign_2026-11-29/`, `notes/N3_PROOF_AND_METHODOLOGY.md`, and `notes/SUMMARY_2026-12-01_N3_AND_N4.md` preserve the campaign provenance, free stage-wise fixpoint model (`pfp.py`), and Strahler $+2$ lower bound ($k \ge 2^{n-1}$).
 
 ## Status (November 2026 update)
 
